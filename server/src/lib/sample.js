@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { Guide } from "../models/Guide.js";
 import { Category } from "../models/Category.js";
 import { User } from "../models/User.js";
-import { moreSamples } from "./sample-more.js";
+import { moreSamples, moreSamples3 } from "./sample-more.js";
 
 // One sample guide filled with dummy content, so every section of the guide page can be seen.
 // It is created once: a marker in the "meta" collection stops it coming back after it is deleted.
@@ -99,11 +99,11 @@ export async function seedSampleGuide() {
   }
 }
 
-const MORE_MARKER = "sample-guides-v2";
+
 const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** Six more sample guides across a few categories, created once like the first. */
-export async function seedMoreSamples() {
+async function seedBatch(MORE_MARKER, samples) {
   try {
     const meta = mongoose.connection.db.collection("meta");
     if (await meta.findOne({ key: MORE_MARKER })) return;
@@ -111,7 +111,7 @@ export async function seedMoreSamples() {
     let order = await Category.countDocuments();
     const cats = new Map();
     let made = 0;
-    for (const { key, category, ...g } of moreSamples()) {
+    for (const { key, category, ...g } of samples) {
       if (await Guide.exists({ slug: g.slug })) continue;
       if (!cats.has(category)) {
         const slug = slugify(category);
@@ -127,3 +127,8 @@ export async function seedMoreSamples() {
     console.error("More sample guides were not created:", err.message);
   }
 }
+
+export const seedMoreSamples = async () => {
+  await seedBatch("sample-guides-v2", moreSamples());
+  await seedBatch("sample-guides-v3", moreSamples3());
+};
