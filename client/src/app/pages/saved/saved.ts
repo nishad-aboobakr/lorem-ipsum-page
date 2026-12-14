@@ -20,7 +20,7 @@ import { GuideCard } from '../../shared/guide-card';
           @for (g of guides(); track g.id) { <app-guide-card [guide]="g" /> }
         </section>
       } @else {
-        <p class="sub">Nothing saved yet. Open a guide and tap Save to keep it here. <a routerLink="/">Browse guides</a></p>
+        <p class="sub">Nothing saved yet. Open a guide and tap Save to keep it here. <a routerLink="/guides">Browse guides</a></p>
       }
     </main>
   `,

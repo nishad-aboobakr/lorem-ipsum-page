@@ -13,7 +13,7 @@ import { errorMessage } from '../../core/api-error';
       <h1 class="page-title">Set a new password</h1>
       @if (done()) {
         <p class="msg ok">Your password is changed and you're signed in. Other devices have been signed out.</p>
-        <a class="btn-red go" routerLink="/">Browse guides</a>
+        <a class="btn-red go" routerLink="/guides">Browse guides</a>
       } @else if (!code) {
         <p class="sub">This reset link isn't complete. Ask for a new one from the sign-in box.</p>
         <button type="button" class="btn-ghost" (click)="askAgain()">Ask for a new link</button>

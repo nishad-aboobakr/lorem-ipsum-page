@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { AuthDialogService } from '../core/auth-dialog.service';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   template: `
     <header class="hdr">
       <div class="wrap-wide bar">
@@ -14,6 +14,7 @@ import { AuthDialogService } from '../core/auth-dialog.service';
           copycat<span class="dot">.in</span>
         </a>
         <nav class="nav">
+          <a routerLink="/guides" routerLinkActive="on" class="lnk">Guides</a>
           @if (auth.user(); as user) {
             @if (auth.isAdmin()) {
               <a routerLink="/admin" class="btn-ghost">Admin</a>
@@ -38,6 +39,9 @@ import { AuthDialogService } from '../core/auth-dialog.service';
     .dot{color:var(--red)}
     .nav{display:flex;align-items:center;gap:10px;font-size:14px}
     .hi{font-weight:600}
+    .lnk{font-weight:600;color:var(--muted)}
+    .lnk.on{color:var(--red)}
+    @media (max-width:420px){.lnk{display:none}}
   `,
 })
 export class Header {

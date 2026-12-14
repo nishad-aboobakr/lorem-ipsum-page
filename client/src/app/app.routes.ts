@@ -1,9 +1,15 @@
 import { Routes } from '@angular/router';
-import { Home } from './pages/home/home';
+import { Landing } from './pages/landing/landing';
 import { authGuard, adminGuard } from './core/guards';
 
 export const routes: Routes = [
-  { path: '', component: Home, title: 'copycat.in · AI-edited reel guides' },
+  { path: '', component: Landing, title: 'copycat.in · See exactly how AI reels are made' },
+  {
+    path: 'guides',
+    pathMatch: 'full',
+    loadComponent: () => import('./pages/home/home').then((m) => m.Home),
+    title: 'Reel guides · copycat.in',
+  },
   {
     path: 'guides/:slug',
     loadComponent: () => import('./pages/guide/guide').then((m) => m.GuidePage),

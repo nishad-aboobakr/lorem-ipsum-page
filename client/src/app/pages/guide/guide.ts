@@ -14,11 +14,11 @@ import { mediaUrl } from '../../core/config';
   imports: [RouterLink],
   template: `
     <main class="wrap" style="padding:24px 0 72px">
-      <a routerLink="/" class="back">← All guides</a>
+      <a routerLink="/guides" class="back">← All guides</a>
 
       @if (notFound()) {
         <h1>Guide not found</h1>
-        <p class="sub">It may have been taken down. <a routerLink="/">Browse the library</a>.</p>
+        <p class="sub">It may have been taken down. <a routerLink="/guides">Browse the library</a>.</p>
       } @else if (error()) {
         <p class="msg err">{{ error() }}</p>
       } @else if (guide(); as g) {
