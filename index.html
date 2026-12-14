@@ -3,57 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Lorem Ipsum</title>
 <style>
-:root{--bg:#fafaf9;--fg:#1c1917;--muted:#57534e;--card:#ffffff;--line:#e7e5e4;--accent:#4f46e5;}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0c0a09;--fg:#f5f5f4;--muted:#a8a29e;--card:#1c1917;--line:#292524;--accent:#818cf8;}}
-:root[data-theme="dark"]{--bg:#0c0a09;--fg:#f5f5f4;--muted:#a8a29e;--card:#1c1917;--line:#292524;--accent:#818cf8;}
+:root{--bg:#ffffff;--soft:#f6f8fb;--fg:#0f172a;--muted:#475569;--faint:#94a3b8;--line:#e2e8f0;--brand:#1d4ed8;--brand-dark:#1e3a8a;--brand-soft:#eff4ff;}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 </style>
 </head>
 <body>
 <header>
-<div class="wrap" style="padding-top:64px;padding-bottom:40px;border-bottom:1px solid var(--line)">
-<p style="margin:0 0 8px;color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px">Placeholder page</p>
-<h1 style="margin:0 0 12px;font-size:clamp(32px,6vw,52px);line-height:1.1">Lorem Ipsum</h1>
-<p style="margin:0;color:var(--muted);font-size:18px">Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.</p>
+<nav style="border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:10">
+<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px">
+<a href="#" style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em"><span style="width:28px;height:28px;border-radius:7px;background:var(--brand);display:inline-block"></span>Lorem</a>
+<div style="display:flex;align-items:center;gap:24px;font-size:15px;color:var(--muted)">
+<a href="#features" style="display:none" class="navlink">Features</a>
+<a href="#about" style="display:none" class="navlink">About</a>
+<a href="#contact" style="padding:8px 16px;border-radius:8px;background:var(--fg);color:#fff;font-weight:600;font-size:14px">Contact</a>
+</div>
+</div>
+</nav>
+<div style="background:linear-gradient(180deg,var(--brand-soft) 0%,#fff 100%)">
+<div class="wrap" style="padding:88px 16px 72px;text-align:center">
+<p style="display:inline-block;margin:0 0 20px;padding:6px 14px;border:1px solid #c7d7fe;border-radius:999px;background:#fff;color:var(--brand);font-size:13px;font-weight:600">Lorem ipsum dolor sit amet</p>
+<h1 style="margin:0 auto 20px;max-width:760px;font-size:clamp(34px,6vw,58px);line-height:1.08;letter-spacing:-.03em;font-weight:800">Consectetur adipiscing elit, sed do eiusmod tempor</h1>
+<p style="margin:0 auto 32px;max-width:600px;color:var(--muted);font-size:clamp(16px,2.2vw,19px)">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+<a href="#contact" style="padding:13px 24px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;box-shadow:0 6px 16px rgba(29,78,216,.25)">Get started</a>
+<a href="#features" style="padding:13px 24px;border-radius:10px;background:#fff;border:1px solid var(--line);font-weight:600">Learn more</a>
+</div>
+</div>
 </div>
 </header>
 
 <style>
-.section{padding:40px 0}
-.section h2{margin:0 0 12px;font-size:24px}
-.section p{margin:0 0 16px;color:var(--muted)}
+@media (min-width:720px){.navlink{display:inline!important}}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 88px}
+@media (min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#fff;padding:28px 20px;text-align:center}
+.stat b{display:block;font-size:30px;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:14px}
 </style>
-<main class="wrap">
-<section class="section">
-<h2>Dolor sit amet</h2>
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-<p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+<section class="wrap">
+<div class="stats">
+<div class="stat"><b>12k+</b><span>Lorem ipsum</span></div>
+<div class="stat"><b>98%</b><span>Dolor sit amet</span></div>
+<div class="stat"><b>24/7</b><span>Consectetur</span></div>
+<div class="stat"><b>150+</b><span>Adipiscing elit</span></div>
+</div>
 </section>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding-bottom:40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.card h3{margin:0 0 8px;font-size:18px}
-.card p{margin:0;color:var(--muted);font-size:15px}
+.head{max-width:620px;margin:0 auto 48px;text-align:center}
+.eyebrow{margin:0 0 10px;color:var(--brand);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.head h2{margin:0 0 14px;font-size:clamp(26px,4vw,38px);letter-spacing:-.02em;line-height:1.15}
+.head p{margin:0;color:var(--muted)}
+.features{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:720px){.features{grid-template-columns:repeat(3,1fr)}}
+.feature{border:1px solid var(--line);border-radius:14px;padding:28px;background:#fff;transition:box-shadow .2s}
+.feature:hover{box-shadow:0 10px 30px rgba(15,23,42,.08)}
+.icon{width:44px;height:44px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:18px}
+.feature h3{margin:0 0 8px;font-size:18px}
+.feature p{margin:0;color:var(--muted);font-size:15px}
 </style>
-<section class="grid">
-<div class="card"><h3>Consectetur</h3><p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium.</p></div>
-<div class="card"><h3>Adipiscing</h3><p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.</p></div>
-<div class="card"><h3>Tempor</h3><p>At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.</p></div>
+<section id="features" class="wrap" style="padding-bottom:96px">
+<div class="head">
+<p class="eyebrow">Features</p>
+<h2>Sed ut perspiciatis unde omnis iste natus</h2>
+<p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores.</p>
+</div>
+<div class="features">
+<div class="feature"><div class="icon">01</div><h3>Neque porro</h3><p>Quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.</p></div>
+<div class="feature"><div class="icon">02</div><h3>Quis autem</h3><p>Vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae.</p></div>
+<div class="feature"><div class="icon">03</div><h3>At vero eos</h3><p>Et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium.</p></div>
+<div class="feature"><div class="icon">04</div><h3>Nam libero</h3><p>Tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus.</p></div>
+<div class="feature"><div class="icon">05</div><h3>Temporibus</h3><p>Autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet.</p></div>
+<div class="feature"><div class="icon">06</div><h3>Itaque earum</h3><p>Rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores.</p></div>
+</div>
 </section>
 
-<section class="section" style="border-top:1px solid var(--line)">
-<h2>Ut enim ad minim</h2>
-<p>Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est.</p>
+<style>
+.about{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.about-grid{display:grid;grid-template-columns:1fr;gap:40px;align-items:center;padding:88px 0}
+@media (min-width:860px){.about-grid{grid-template-columns:1.1fr 1fr}}
+.about h2{margin:0 0 16px;font-size:clamp(26px,4vw,36px);letter-spacing:-.02em;line-height:1.15}
+.about p{margin:0 0 16px;color:var(--muted)}
+.checks{list-style:none;padding:0;margin:24px 0 0}
+.checks li{padding-left:30px;position:relative;margin-bottom:12px;font-weight:500}
+.checks li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.quote{background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 10px 30px rgba(15,23,42,.06)}
+.quote p{color:var(--fg);font-size:18px;margin:0 0 24px}
+.who{display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#93c5fd,var(--brand))}
+.who b{display:block;font-size:15px}
+.who span{color:var(--muted);font-size:14px}
+</style>
+<section id="about" class="about">
+<div class="wrap about-grid">
+<div>
+<p class="eyebrow">About</p>
+<h2>Duis aute irure dolor in reprehenderit</h2>
+<p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem.</p>
+<ul class="checks">
+<li>Accusantium doloremque laudantium</li>
+<li>Totam rem aperiam, eaque ipsa quae</li>
+<li>Ab illo inventore veritatis et quasi</li>
+</ul>
+</div>
+<div class="quote">
+<p>“Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.”</p>
+<div class="who"><div class="avatar"></div><div><b>Lorem Ipsum</b><span>Dolor, Consectetur Inc.</span></div></div>
+</div>
+</div>
 </section>
-</main>
 
-<footer>
-<div class="wrap" style="padding:24px 16px 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px">Lorem ipsum © 2026</div>
+<style>
+.cta{margin:88px auto;border-radius:20px;background:var(--brand-dark);color:#fff;padding:56px 28px;text-align:center}
+.cta h2{margin:0 0 12px;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em}
+.cta p{margin:0 auto 28px;max-width:520px;color:#c7d2fe}
+.cta a{display:inline-block;padding:13px 26px;border-radius:10px;background:#fff;color:var(--brand-dark);font-weight:700}
+</style>
+<section id="contact" class="wrap">
+<div class="cta">
+<h2>Ut enim ad minima veniam</h2>
+<p>Quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur.</p>
+<a href="#">Contact us</a>
+</div>
+</section>
+
+<style>
+.foot{border-top:1px solid var(--line);padding:32px 0 48px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;color:var(--faint);font-size:14px}
+.foot nav{display:flex;gap:20px}
+</style>
+<footer class="wrap">
+<div class="foot">
+<span>© 2026 Lorem Ipsum. All rights reserved.</span>
+<nav><a href="#">Privacy</a><a href="#">Terms</a><a href="#contact">Contact</a></nav>
+</div>
 </footer>
 </body>
 </html>
