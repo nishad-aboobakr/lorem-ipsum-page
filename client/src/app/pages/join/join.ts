@@ -73,6 +73,7 @@ type RazorpayCtor = new (options: Record<string, unknown>) => {
             }
           </div>
           <p class="small muted secure"><app-icon name="shield" [size]="16" />Payments are handled by Razorpay. UPI, cards, net banking and wallets work.</p>
+          <p class="small muted agree">By paying, you agree to our <a routerLink="/terms">terms</a> and <a routerLink="/refunds">refund policy</a>. All payments are final.</p>
         }
       }
     </div>
@@ -95,6 +96,8 @@ type RazorpayCtor = new (options: Record<string, unknown>) => {
     li{display:flex;align-items:center;gap:10px}
     li app-icon{color:var(--ok)}
     .note{text-align:center;margin-top:10px}
+    .agree{text-align:center;margin-top:8px}
+    .agree a{color:var(--fg);text-decoration:underline}
     .secure{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;text-align:center}
     .done{max-width:480px;margin:0 auto;text-align:center;padding:40px 24px}
     .ok-ic{width:56px;height:56px;border-radius:50%;background:var(--ok-50);color:var(--ok);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}

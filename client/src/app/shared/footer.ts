@@ -21,7 +21,9 @@ import { Logo } from './logo';
         <nav aria-label="Policies">
           <h4>Help</h4>
           <a routerLink="/" fragment="faq">Questions</a>
-          <a href="#">Refund policy</a>
+          <a routerLink="/privacy">Privacy policy</a>
+          <a routerLink="/terms">Terms of service</a>
+          <a routerLink="/refunds">Refund policy</a>
         </nav>
       </div>
       <div class="container bottom">© 2026 copycat.video. All rights reserved.</div>

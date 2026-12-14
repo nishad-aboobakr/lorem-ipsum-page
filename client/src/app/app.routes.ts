@@ -38,6 +38,24 @@ export const routes: Routes = [
     title: 'Set a new password · copycat.video',
   },
   {
+    path: 'privacy',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+    data: { doc: 'privacy' },
+    title: 'Privacy policy · copycat.video',
+  },
+  {
+    path: 'terms',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+    data: { doc: 'terms' },
+    title: 'Terms of service · copycat.video',
+  },
+  {
+    path: 'refunds',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+    data: { doc: 'refunds' },
+    title: 'Refund policy · copycat.video',
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
