@@ -14,7 +14,7 @@ import { Logo } from './logo';
       <div class="container bar">
         <div class="left">
           <app-logo />
-          <nav class="nav" aria-label="Main">
+          <nav class="nav" [class.guest]="!auth.user()" aria-label="Main">
             <a routerLink="/guides" routerLinkActive="on">Guides</a>
             @if (auth.user()) { <a routerLink="/saved" routerLinkActive="on">Saved</a> }
           </nav>
@@ -33,6 +33,7 @@ import { Logo } from './logo';
               @if (menu()) {
                 <div class="dropdown" role="menu">
                   <div class="who"><strong>{{ user.name }}</strong><span>{{ user.email }}</span></div>
+                  <a role="menuitem" routerLink="/guides" class="only-xs" (click)="closeAll()"><app-icon name="grid" [size]="16" />Guides</a>
                   <a role="menuitem" routerLink="/account" (click)="closeAll()"><app-icon name="user" [size]="16" />Account</a>
                   <a role="menuitem" routerLink="/saved" (click)="closeAll()"><app-icon name="bookmark" [size]="16" />Saved guides</a>
                   @if (auth.isAdmin()) {
@@ -45,7 +46,7 @@ import { Logo } from './logo';
             </div>
           } @else {
             <button type="button" class="btn btn-plain btn-sm" (click)="dialog.open('signin')">Sign in</button>
-            <button type="button" class="btn btn-primary btn-sm" (click)="dialog.open('signup')">Create account</button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="dialog.open('signup')"><span class="long">Create account</span><span class="short">Sign up</span></button>
           }
         </div>
       </div>
@@ -72,8 +73,22 @@ import { Logo } from './logo';
     .who strong{font-size:14px}
     .who span{font-size:13px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis}
     hr{border:0;border-top:1px solid var(--line);margin:6px 0}
-    @media (max-width:640px){.hide-sm{display:none!important}.left{gap:12px}.nav a{padding:8px}.avatar-btn{padding:3px}}
-    @media (max-width:380px){.nav{display:none}}
+    .short,.only-xs{display:none!important}
+    .left{min-width:0}
+    @media (max-width:640px){
+      .bar{height:56px;gap:8px}
+      .hide-sm{display:none!important}
+      .left{gap:10px}
+      .right{gap:4px;flex-shrink:0}
+      .nav{gap:2px}
+      .nav a{padding:6px 8px;font-size:13px}
+      .right .btn-sm{height:32px;padding:0 10px}
+      .long{display:none}
+      .short{display:inline!important}
+      .avatar-btn{padding:3px;height:36px}
+    }
+    @media (max-width:440px){.nav.guest{display:none}}
+    @media (max-width:380px){.nav{display:none}.only-xs{display:flex!important}}
   `,
 })
 export class Header {
