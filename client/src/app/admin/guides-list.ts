@@ -1,94 +1,100 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { Icon } from '../shared/icon';
 import { AdminService } from './admin.service';
 import { Category, GuideListItem, GuideStatus } from './admin.models';
 import { errorMessage } from '../core/api-error';
 
 @Component({
   selector: 'app-admin-guides',
-  imports: [RouterLink, FormsModule, DatePipe],
+  imports: [RouterLink, FormsModule, DatePipe, Icon],
   template: `
-    <div class="head">
+    <div class="page-head">
       <div>
         <h1 class="page-title">Guides</h1>
-        <p class="sub">{{ total() }} {{ total() === 1 ? 'guide' : 'guides' }}</p>
+        <p class="sub">Write, edit and publish the guides members see.</p>
       </div>
-      <a routerLink="/admin/guides/new" class="btn-red">New guide</a>
+      <a routerLink="/admin/guides/new" class="btn btn-primary"><app-icon name="plus" [size]="16" />New guide</a>
     </div>
 
-    <div class="filters">
-      <div class="tabs" role="tablist">
+    <div class="toolbar">
+      <div class="seg" role="tablist">
         @for (t of tabs; track t.value) {
-          <button type="button" [class.on]="status() === t.value" (click)="setStatus(t.value)">{{ t.label }}</button>
+          <button type="button" role="tab" [class.on]="status() === t.value" (click)="setStatus(t.value)">{{ t.label }}</button>
         }
       </div>
-      <select [ngModel]="category()" (ngModelChange)="setCategory($event)" aria-label="Category">
+      <select class="input sel" [ngModel]="category()" (ngModelChange)="setCategory($event)" aria-label="Category">
         <option value="">All categories</option>
-        @for (c of categories(); track c.id) {
-          <option [value]="c.id">{{ c.name }}</option>
-        }
+        @for (c of categories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
       </select>
-      <input type="search" placeholder="Search titles" [ngModel]="q()" (ngModelChange)="search($event)" aria-label="Search titles" />
+      <div class="search">
+        <app-icon name="search" [size]="16" />
+        <input class="input" type="search" placeholder="Search titles" [ngModel]="q()" (ngModelChange)="search($event)" aria-label="Search titles" />
+      </div>
     </div>
 
     @if (error()) {
-      <p class="msg err">{{ error() }}</p>
+      <div class="alert alert-error" role="alert"><app-icon name="alert" />{{ error() }}</div>
     } @else if (loading() && !guides().length) {
-      <p class="sub">Loading…</p>
+      <div class="table-card">@for (n of [1, 2, 3]; track n) { <div class="skel row-sk"></div> }</div>
     } @else if (!guides().length) {
-      <div class="card empty">
-        <p>No guides here yet.</p>
-        <a routerLink="/admin/guides/new" class="btn-ghost">Write the first one</a>
+      <div class="empty">
+        <div class="ic"><app-icon name="film" [size]="22" /></div>
+        @if (filtered()) {
+          <h3>No guides match</h3>
+          <p>Try another search or filter.</p>
+        } @else {
+          <h3>No guides yet</h3>
+          <p>Write your first guide: add a thumbnail, the prompts and the steps, then publish it.</p>
+          <a routerLink="/admin/guides/new" class="btn btn-primary"><app-icon name="plus" [size]="16" />New guide</a>
+        }
       </div>
     } @else {
-      <ul class="rows">
-        @for (g of guides(); track g.id) {
-          <li>
-            <a [routerLink]="['/admin/guides', g.id]" class="row">
-              <span class="title">{{ g.title }}</span>
-              <span class="meta">
-                {{ g.category?.name || 'No category' }} · {{ g.stepCount }} steps · {{ g.promptCount }} prompts
-                @if (!g.hasThumbnail) { · <em>no thumbnail yet</em> }
-              </span>
-              <span class="side">
-                <span class="badge" [class.live]="g.status === 'published'">{{ g.status === 'published' ? 'Published' : 'Draft' }}</span>
-                <span class="badge free" [hidden]="g.access !== 'free'">Free</span>
-                <small>Edited {{ g.updatedAt | date: 'd MMM' }}</small>
-              </span>
-            </a>
-          </li>
-        }
-      </ul>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr><th>Guide</th><th>Status</th><th>Access</th><th>Content</th><th class="num">Last edited</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (g of guides(); track g.id) {
+                <tr class="click" (click)="open(g.id)">
+                  <td>
+                    <a [routerLink]="['/admin/guides', g.id]" class="strong" (click)="$event.stopPropagation()">{{ g.title || 'Untitled guide' }}</a>
+                    <div class="small muted">{{ g.category?.name || 'No category' }}</div>
+                  </td>
+                  <td>
+                    @if (g.status === 'published') { <span class="badge badge-ok">Published</span> } @else { <span class="badge">Draft</span> }
+                  </td>
+                  <td>@if (g.access === 'free') { <span class="badge badge-info plain">Free</span> } @else { <span class="badge plain">Members</span> }</td>
+                  <td class="small">
+                    {{ g.promptCount }} prompts · {{ g.stepCount }} steps
+                    @if (!g.hasThumbnail) { <div class="warn"><app-icon name="image" [size]="13" />No thumbnail</div> }
+                  </td>
+                  <td class="num small muted">{{ g.updatedAt | date: 'd MMM y' }}</td>
+                  <td class="go"><app-icon name="chevron-right" [size]="16" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">Showing {{ guides().length }} of {{ total() }} {{ total() === 1 ? 'guide' : 'guides' }}</div>
+      </div>
     }
   `,
   styles: `
-    .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-    .filters{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
-    .tabs{display:flex;background:#f4f4f5;border-radius:10px;padding:4px}
-    .tabs button{border:0;background:none;border-radius:8px;padding:6px 12px;font-weight:600;color:var(--faint)}
-    .tabs button.on{background:#fff;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-    select,input[type=search]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:#fff}
-    input[type=search]{flex:1;min-width:160px}
-    .rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-    .rows li+li{border-top:1px solid var(--line)}
-    .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 16px}
-    .row:hover{background:var(--soft)}
-    .title{font-weight:700}
-    .meta{grid-column:1;color:var(--faint);font-size:13px}
-    .meta em{color:var(--red);font-style:normal}
-    .side{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-    .side small{color:var(--faint);font-size:12px}
-    .badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#f4f4f5;color:var(--muted)}
-    .badge.live{background:#dcfce7;color:#166534}
-    .badge.free{background:#e0f2fe;color:#075985}
-    .empty{text-align:center}
-    .empty p{margin:0 0 12px;color:var(--faint)}
+    .sel{width:auto;min-width:180px}
+    .row-sk{height:56px;margin:12px 16px;border-radius:8px}
+    .click{cursor:pointer}
+    .warn{display:flex;align-items:center;gap:4px;color:var(--warn);font-size:12px;margin-top:2px}
+    .go{color:#98a2b3;width:32px}
   `,
 })
 export class AdminGuides implements OnInit {
   private admin = inject(AdminService);
+  private router = inject(Router);
   protected tabs: { label: string; value: GuideStatus | '' }[] = [
     { label: 'All', value: '' },
     { label: 'Drafts', value: 'draft' },
@@ -107,6 +113,12 @@ export class AdminGuides implements OnInit {
   ngOnInit(): void {
     this.admin.categories().then((c) => this.categories.set(c), () => undefined);
     void this.load();
+  }
+
+  protected filtered = () => Boolean(this.status() || this.category() || this.q().trim());
+
+  open(id: string): void {
+    void this.router.navigate(['/admin/guides', id]);
   }
 
   setStatus(value: GuideStatus | ''): void {

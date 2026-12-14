@@ -4,38 +4,53 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { AuthDialogService } from '../../core/auth-dialog.service';
 import { errorMessage } from '../../core/api-error';
+import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Icon],
   template: `
-    <main class="wrap page">
-      <h1 class="page-title">Set a new password</h1>
-      @if (done()) {
-        <p class="msg ok">Your password is changed and you're signed in. Other devices have been signed out.</p>
-        <a class="btn-red go" routerLink="/guides">Browse guides</a>
-      } @else if (!code) {
-        <p class="sub">This reset link isn't complete. Ask for a new one from the sign-in box.</p>
-        <button type="button" class="btn-ghost" (click)="askAgain()">Ask for a new link</button>
-      } @else {
-        <p class="sub">Pick a password with at least 8 characters.</p>
-        <form class="field" (ngSubmit)="save()" novalidate>
-          <label for="pw">New password</label>
-          <input id="pw" name="pw" type="password" autocomplete="new-password" minlength="8" [(ngModel)]="password" />
-          <label for="pw2">Type it again</label>
-          <input id="pw2" name="pw2" type="password" autocomplete="new-password" minlength="8" [(ngModel)]="confirm" />
-          <button type="submit" class="btn-red" [disabled]="busy()">{{ busy() ? 'Please wait…' : 'Save password' }}</button>
-          <p class="msg err" aria-live="polite">{{ error() }}</p>
-        </form>
-        @if (expired()) {
-          <button type="button" class="btn-ghost" (click)="askAgain()">Ask for a new link</button>
+    <div class="wrap">
+      <div class="card box">
+        <span class="ic"><app-icon [name]="done() ? 'check' : 'lock'" [size]="22" /></span>
+        @if (done()) {
+          <h1>Password updated</h1>
+          <p class="muted">You're signed in with your new password. Other devices have been signed out.</p>
+          <a class="btn btn-primary btn-block btn-lg" routerLink="/guides">Browse guides</a>
+        } @else if (!code) {
+          <h1>This link isn't complete</h1>
+          <p class="muted">Ask for a new reset link and use the newest email.</p>
+          <button type="button" class="btn btn-primary btn-block btn-lg" (click)="askAgain()">Send a new link</button>
+        } @else {
+          <h1>Set a new password</h1>
+          <p class="muted">Choose a password with at least 8 characters.</p>
+          <form (ngSubmit)="save()" novalidate>
+            <div class="field">
+              <label for="pw">New password</label>
+              <input id="pw" name="pw" type="password" autocomplete="new-password" minlength="8" [(ngModel)]="password" />
+            </div>
+            <div class="field">
+              <label for="pw2">Confirm password</label>
+              <input id="pw2" name="pw2" type="password" autocomplete="new-password" minlength="8" [(ngModel)]="confirm" />
+            </div>
+            @if (error()) { <div class="alert alert-error mb" role="alert">{{ error() }}</div> }
+            <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="busy()">{{ busy() ? 'Please wait…' : 'Save password' }}</button>
+          </form>
+          @if (expired()) {
+            <button type="button" class="btn btn-secondary btn-block mt" (click)="askAgain()">Send a new link</button>
+          }
         }
-      }
-    </main>
+      </div>
+    </div>
   `,
   styles: `
-    .page{padding-top:40px;padding-bottom:72px;max-width:420px}
-    .go{display:inline-block;margin-top:12px;text-decoration:none}
+    .box{max-width:440px;margin:64px auto 96px;padding:36px 32px;box-shadow:var(--sh-md);text-align:center}
+    .box form{text-align:left}
+    .ic{width:48px;height:48px;border-radius:12px;background:var(--brand-50);color:var(--brand);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
+    h1{font-size:24px;font-weight:700;margin-bottom:8px}
+    .muted{margin-bottom:24px}
+    .mb{margin-bottom:14px}
+    .mt{margin-top:10px}
   `,
 })
 export class ResetPassword implements OnInit {

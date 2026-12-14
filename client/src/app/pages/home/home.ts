@@ -7,50 +7,60 @@ import { LibraryCategory, LibraryGuide } from '../../core/models';
 import { errorMessage } from '../../core/api-error';
 import { GuideCard } from '../../shared/guide-card';
 import { PLACEHOLDER_GUIDES } from './guides.data';
+import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, GuideCard],
+  imports: [FormsModule, GuideCard, Icon],
   template: `
-    <main class="wrap" style="padding-top:28px">
-      <section class="intro">
-        <h1>Reel guides</h1>
-        <p>Saw a reel you liked? Find it below, tap it and see exactly how it was made: the video, the prompts and every step.</p>
-        <small>New guides added every week.</small>
-      </section>
+    <section class="band">
+      <div class="container">
+        <span class="eyebrow">Library</span>
+        <h1 class="page-title">Reel guides</h1>
+        <p class="lead">Find a reel you like, open it and see exactly how it was made: the prompts, the tools and every step.</p>
+        <div class="search big">
+          <app-icon name="search" />
+          <input class="input" type="search" placeholder="Search by title or tool" [ngModel]="q()" (ngModelChange)="search($event)" aria-label="Search guides" />
+        </div>
+      </div>
+    </section>
 
-      @if (showFilters()) {
-        <div class="filters">
-          <input type="search" placeholder="Search by title or tool" [ngModel]="q()" (ngModelChange)="search($event)" aria-label="Search guides" />
-          <div class="chips" role="list">
-            <button type="button" [class.on]="!category()" (click)="setCategory('')">All</button>
-            @for (c of categories(); track c.slug) {
-              <button type="button" [class.on]="category() === c.slug" (click)="setCategory(c.slug)">{{ c.name }}</button>
-            }
-          </div>
+    <div class="container page body">
+      @if (categories().length) {
+        <div class="chips cats" role="list" aria-label="Categories">
+          <button type="button" class="chip" [class.on]="!category()" (click)="setCategory('')">All guides</button>
+          @for (c of categories(); track c.slug) {
+            <button type="button" class="chip" [class.on]="category() === c.slug" (click)="setCategory(c.slug)">{{ c.name }} <small>{{ c.guideCount }}</small></button>
+          }
         </div>
       }
 
       @if (error()) {
-        <p class="msg err">{{ error() }}</p>
+        <div class="alert alert-error" role="alert"><app-icon name="alert" />{{ error() }}</div>
       } @else if (guides().length) {
-        <section class="grid">
-          @for (g of guides(); track g.id) {
-            <app-guide-card [guide]="g" />
-          }
+        <p class="count">{{ total() }} {{ total() === 1 ? 'guide' : 'guides' }}{{ filtered() ? ' found' : '' }}</p>
+        <section class="grid-reels">
+          @for (g of guides(); track g.id) { <app-guide-card [guide]="g" /> }
         </section>
         @if (guides().length < total()) {
-          <div class="more"><button type="button" class="btn-ghost" [disabled]="loading()" (click)="loadMore()">{{ loading() ? 'Loading…' : 'Show more' }}</button></div>
+          <div class="more"><button type="button" class="btn btn-secondary" [disabled]="loading()" (click)="loadMore()">{{ loading() ? 'Loading…' : 'Load more guides' }}</button></div>
         }
       } @else if (loading()) {
-        <p class="sub">Loading guides…</p>
+        <section class="grid-reels">
+          @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) { <div class="skel reel-skel"></div> }
+        </section>
       } @else if (filtered()) {
-        <p class="sub">No guides match that yet.</p>
+        <div class="empty">
+          <div class="ic"><app-icon name="search" [size]="22" /></div>
+          <h3>No guides match your search</h3>
+          <p>Try another word, or look through all the guides.</p>
+          <button type="button" class="btn btn-secondary" (click)="clear()">Clear search</button>
+        </div>
       } @else {
-        <!-- Nothing published yet: show the sample covers so the page isn't empty. -->
-        <section class="grid">
+        <div class="alert alert-info soon"><app-icon name="clock" />The first guides are on their way. Here's a taste of what's coming.</div>
+        <section class="grid-reels">
           @for (g of samples; track g.tag) {
-            <div class="reel sample" [style.background]="'linear-gradient(160deg,' + g.colors[0] + ',' + g.colors[1] + ')'">
+            <div class="sample" [style.background]="'linear-gradient(160deg,' + g.colors[0] + ',' + g.colors[1] + ')'">
               <span class="tag">Coming soon</span>
               <span class="big">{{ g.title[0] }}<br />{{ g.title[1] }}</span>
               <span class="cap">{{ g.caption }}</span>
@@ -61,38 +71,39 @@ import { PLACEHOLDER_GUIDES } from './guides.data';
 
       @if (!auth.user()?.access?.active) {
         <section class="join">
-          <h2>Want every guide in one place?</h2>
-          <p>Join copycat.in to unlock the full library, plus our editing checklist and ready-to-use templates for your next reel.</p>
-          <button type="button" class="cta" (click)="join()">Join copycat.in · ₹[price] →</button>
-          <small>Price to be confirmed</small>
+          <div>
+            <h2>Unlock every guide</h2>
+            <p>Members get the full library with every prompt and step, plus new guides as they're added. Membership is opening soon.</p>
+          </div>
+          <div class="join-cta">
+            <button type="button" class="btn btn-primary btn-lg" (click)="join()">{{ auth.isSignedIn() ? 'Get membership' : 'Create free account' }}</button>
+            @if (note()) { <span class="small">{{ note() }}</span> }
+          </div>
         </section>
-      } @else {
-        <div style="height:64px"></div>
       }
-    </main>
+    </div>
   `,
   styles: `
-    .intro h1{margin:0 0 14px;font-size:clamp(40px,8vw,56px);line-height:1.02;letter-spacing:-.05em;font-weight:900}
-    .intro p{margin:0 0 10px;color:var(--muted);font-size:17px;max-width:700px}
-    .intro small{display:block;color:var(--faint);font-size:14px;margin-bottom:24px}
-    .filters{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
-    .filters input{border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit}
-    .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
-    .chips button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted)}
-    .chips button.on{background:var(--fg);border-color:var(--fg);color:#fff}
-    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-    @media (min-width:600px){.grid{grid-template-columns:repeat(3,1fr);gap:16px}}
-    .more{text-align:center;margin-top:20px}
-    .reel{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff}
-    .sample{opacity:.85}
-    .tag{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.02em}
-    .big{font-size:clamp(20px,3.4vw,28px);font-weight:900;line-height:1.02;letter-spacing:-.04em;text-transform:uppercase}
-    .cap{font-size:13px;font-weight:500;line-height:1.35;opacity:.92}
-    .join{margin:56px 0 64px;padding:36px 24px;border:1px solid var(--line);border-radius:20px;text-align:center;background:var(--soft)}
-    .join h2{margin:0 0 12px;font-size:clamp(24px,4.4vw,32px);line-height:1.12;letter-spacing:-.04em;font-weight:900}
-    .join p{margin:0 auto 24px;max-width:520px;color:var(--muted)}
-    .cta{display:inline-block;padding:14px 26px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;border:0}
-    .join small{display:block;margin-top:14px;color:var(--faint);font-size:13px}
+    .band{background:var(--soft);border-bottom:1px solid var(--line);padding:48px 0 36px}
+    .eyebrow{display:block;margin-bottom:8px}
+    .lead{margin:10px 0 24px;max-width:620px}
+    .big{max-width:560px}
+    .big input{height:48px;font-size:16px;border-radius:12px}
+    .body{padding-top:28px}
+    .cats{margin-bottom:24px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+    .count{font-size:14px;color:var(--text-3);margin-bottom:16px}
+    .more{text-align:center;margin-top:32px}
+    .reel-skel{aspect-ratio:9/16;border-radius:16px}
+    .soon{margin-bottom:20px}
+    .sample{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff;opacity:.88}
+    .tag{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
+    .big{font-size:clamp(18px,2.6vw,24px);font-weight:800;line-height:1.04;letter-spacing:-.03em;text-transform:uppercase}
+    .cap{font-size:13px;line-height:1.35;opacity:.92}
+    .join{margin-top:56px;padding:32px;border-radius:20px;background:#101828;color:#fff;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .join h2{font-size:24px;font-weight:700;margin-bottom:6px}
+    .join p{color:#d0d5dd;max-width:560px}
+    .join-cta{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+    .join-cta .small{color:#d0d5dd}
   `,
 })
 export class Home implements OnInit {
@@ -109,6 +120,7 @@ export class Home implements OnInit {
   protected q = signal('');
   protected loading = signal(true);
   protected error = signal('');
+  protected note = signal('');
   private timer: ReturnType<typeof setTimeout> | undefined;
   private ready = false;
 
@@ -142,6 +154,12 @@ export class Home implements OnInit {
     this.timer = setTimeout(() => void this.load(), 250);
   }
 
+  clear(): void {
+    this.q.set('');
+    this.category.set('');
+    void this.load();
+  }
+
   loadMore(): Promise<void> {
     return this.load(this.page() + 1);
   }
@@ -163,6 +181,6 @@ export class Home implements OnInit {
 
   join(): void {
     if (!this.auth.isSignedIn()) this.dialog.open('signup');
-    else alert('Membership opens soon. Payments are the next part we build.');
+    else this.note.set("Membership isn't open yet. We'll let you know as soon as it is.");
   }
 }

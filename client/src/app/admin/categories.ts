@@ -3,53 +3,80 @@ import { FormsModule } from '@angular/forms';
 import { AdminService } from './admin.service';
 import { Category } from './admin.models';
 import { errorMessage } from '../core/api-error';
+import { Icon } from '../shared/icon';
 
 @Component({
   selector: 'app-admin-categories',
-  imports: [FormsModule],
+  imports: [FormsModule, Icon],
   template: `
-    <h1 class="page-title">Categories</h1>
-    <p class="sub">Group guides so members can browse by style.</p>
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Categories</h1>
+        <p class="sub">Group guides by style. Members see them as filters in the library, in this order.</p>
+      </div>
+    </div>
 
-    <form class="add" (ngSubmit)="add()">
-      <input name="newName" placeholder="New category, e.g. Captions" [(ngModel)]="newName" maxlength="60" aria-label="New category name" />
-      <button type="submit" class="btn-red" [disabled]="busy() || !newName.trim()">Add</button>
-    </form>
-    <p class="msg err" aria-live="polite">{{ error() }}</p>
+    <div class="grid">
+      <section class="card add-card">
+        <div class="card-head"><h2>Add a category</h2></div>
+        <form (ngSubmit)="add()">
+          <div class="field">
+            <label for="newName">Name</label>
+            <input id="newName" name="newName" placeholder="e.g. Captions" [(ngModel)]="newName" maxlength="60" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" [disabled]="busy() || !newName.trim()"><app-icon name="plus" [size]="16" />Add category</button>
+        </form>
+      </section>
 
-    @if (categories().length) {
-      <ul class="rows">
-        @for (c of categories(); track c.id; let i = $index; let last = $last) {
-          <li>
-            @if (editing() === c.id) {
-              <input class="grow" [(ngModel)]="editName" (keydown.enter)="rename(c)" (keydown.escape)="editing.set(null)" aria-label="Category name" />
-              <button type="button" class="btn-ghost" (click)="rename(c)">Save</button>
-              <button type="button" class="btn-ghost" (click)="editing.set(null)">Cancel</button>
-            } @else {
-              <span class="grow"><strong>{{ c.name }}</strong> <small>{{ c.guideCount || 0 }} guides</small></span>
-              <button type="button" class="icon" [disabled]="i === 0 || busy()" (click)="move(i, -1)" aria-label="Move up">↑</button>
-              <button type="button" class="icon" [disabled]="last || busy()" (click)="move(i, 1)" aria-label="Move down">↓</button>
-              <button type="button" class="btn-ghost" (click)="startEdit(c)">Rename</button>
-              <button type="button" class="btn-ghost danger" [disabled]="busy()" (click)="remove(c)">Delete</button>
-            }
-          </li>
+      <div>
+        @if (error()) { <div class="alert alert-error mb" role="alert"><app-icon name="alert" [size]="16" />{{ error() }}</div> }
+
+        @if (categories().length) {
+          <div class="table-card">
+            <ul class="rows">
+              @for (c of categories(); track c.id; let i = $index; let last = $last) {
+                <li>
+                  @if (editing() === c.id) {
+                    <input class="input grow" [(ngModel)]="editName" (keydown.enter)="rename(c)" (keydown.escape)="editing.set(null)" aria-label="Category name" />
+                    <button type="button" class="btn btn-primary btn-sm" (click)="rename(c)">Save</button>
+                    <button type="button" class="btn btn-plain btn-sm" (click)="editing.set(null)">Cancel</button>
+                  } @else {
+                    <span class="order">
+                      <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="i === 0 || busy()" (click)="move(i, -1)" aria-label="Move up"><app-icon name="arrow-up" [size]="15" /></button>
+                      <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="last || busy()" (click)="move(i, 1)" aria-label="Move down"><app-icon name="arrow-down" [size]="15" /></button>
+                    </span>
+                    <span class="grow"><strong>{{ c.name }}</strong><small>{{ c.guideCount || 0 }} {{ c.guideCount === 1 ? 'guide' : 'guides' }}</small></span>
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(c)"><app-icon name="edit" [size]="14" />Rename</button>
+                    <button type="button" class="btn btn-plain btn-icon btn-sm del" [disabled]="busy()" (click)="remove(c)" [attr.aria-label]="'Delete ' + c.name"><app-icon name="trash" [size]="15" /></button>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        } @else if (!loading()) {
+          <div class="empty">
+            <div class="ic"><app-icon name="folder" [size]="22" /></div>
+            <h3>No categories yet</h3>
+            <p>Add one on the left, like Captions or Transitions.</p>
+          </div>
+        } @else {
+          <div class="skel" style="height:180px"></div>
         }
-      </ul>
-    } @else if (!loading()) {
-      <p class="sub">No categories yet.</p>
-    }
+      </div>
+    </div>
   `,
   styles: `
-    .add{display:flex;gap:10px;max-width:480px}
-    .add input,.grow input,input.grow{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
-    .rows{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:640px}
-    .rows li{display:flex;align-items:center;gap:8px;padding:10px 14px}
+    .grid{display:grid;gap:20px;align-items:start}
+    @media (min-width:900px){.grid{grid-template-columns:300px 1fr}}
+    h2{font-size:16px;font-weight:600}
+    .mb{margin-bottom:14px}
+    .rows{list-style:none;margin:0;padding:0}
+    .rows li{display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:60px}
     .rows li+li{border-top:1px solid var(--line)}
-    .grow{flex:1}
-    small{color:var(--faint);margin-left:6px}
-    .icon{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px}
-    .icon:disabled{opacity:.4;cursor:default}
-    .danger{color:var(--red)}
+    .order{display:flex;gap:0}
+    .grow{flex:1;min-width:0;display:flex;flex-direction:column}
+    .grow small{color:var(--text-3);font-size:13px}
+    .del:hover{color:var(--bad);background:var(--bad-50)}
   `,
 })
 export class AdminCategories implements OnInit {

@@ -6,6 +6,7 @@ import { Category, Guide, GuideInput, GuidePrompt, GuideStep } from './admin.mod
 import { GuidePreview } from './guide-preview';
 import { ImagePicker } from './image-picker';
 import { errorMessage } from '../core/api-error';
+import { Icon } from '../shared/icon';
 
 function emptyDraft(): GuideInput {
   return {
@@ -40,193 +41,229 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
 
 @Component({
   selector: 'app-guide-editor',
-  imports: [FormsModule, RouterLink, GuidePreview, ImagePicker],
+  imports: [FormsModule, RouterLink, GuidePreview, ImagePicker, Icon],
   template: `
-    <a routerLink="/admin/guides" class="back">← All guides</a>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a routerLink="/admin/guides">Guides</a><app-icon name="chevron-right" [size]="14" />
+      <span>{{ isNew() ? 'New guide' : 'Edit guide' }}</span>
+    </nav>
 
     @if (loadError()) {
-      <p class="msg err">{{ loadError() }}</p>
+      <div class="alert alert-error" role="alert"><app-icon name="alert" />{{ loadError() }}</div>
     } @else if (loading()) {
-      <p class="sub">Loading…</p>
+      <div class="skel" style="height:44px;width:40%;margin-bottom:24px"></div>
+      <div class="skel" style="height:320px"></div>
     } @else {
-      <div class="head">
+      <div class="page-head">
         <div>
           <h1 class="page-title">{{ isNew() ? 'New guide' : draft.title || 'Untitled guide' }}</h1>
-          <p class="sub">
-            @if (isNew()) { Not saved yet }
+          <p class="sub state">
+            @if (isNew()) { <span class="badge">Not saved yet</span> }
             @else {
-              <span class="badge" [class.live]="status() === 'published'">{{ status() === 'published' ? 'Published' : 'Draft' }}</span>
-              @if (dirty()) { · Unsaved changes } @else { · Saved }
+              @if (status() === 'published') { <span class="badge badge-ok">Published</span> } @else { <span class="badge">Draft</span> }
+              <span>{{ dirty() ? 'Unsaved changes' : 'All changes saved' }}</span>
             }
           </p>
         </div>
         <div class="actions">
-          <button type="button" class="btn-ghost" (click)="preview.set(!preview())">{{ preview() ? 'Back to editing' : 'Preview' }}</button>
-          <button type="button" class="btn-ghost" [disabled]="busy()" (click)="save()">{{ isNew() ? 'Save draft' : 'Save' }}</button>
-          @if (!isNew()) {
-            @if (status() === 'published') {
-              <button type="button" class="btn-ghost" [disabled]="busy()" (click)="setPublished(false)">Unpublish</button>
-            } @else {
-              <button type="button" class="btn-red" [disabled]="busy()" (click)="setPublished(true)">Publish</button>
-            }
-          }
+          <div class="seg">
+            <button type="button" [class.on]="!preview()" (click)="preview.set(false)"><app-icon name="edit" [size]="14" /> Edit</button>
+            <button type="button" [class.on]="preview()" (click)="preview.set(true)"><app-icon name="eye" [size]="14" /> Preview</button>
+          </div>
         </div>
       </div>
-      <p class="msg" [class.err]="!ok()" [class.ok]="ok()" aria-live="polite">{{ message() }}</p>
 
-      @if (preview()) {
-        <app-guide-preview [guide]="draft" [categoryName]="categoryName()" />
-      } @else {
-        <form class="field" (ngSubmit)="save()" (input)="touch()" (change)="touch()" novalidate>
+      @if (message()) {
+        <div class="alert top" [class.alert-ok]="ok()" [class.alert-error]="!ok()" role="status">
+          <app-icon [name]="ok() ? 'check' : 'alert'" [size]="16" />{{ message() }}
+        </div>
+      }
+
+      <div class="layout">
+        <div class="main">
+          @if (preview()) {
+            <div class="card"><app-guide-preview [guide]="draft" [categoryName]="categoryName()" /></div>
+          } @else {
+            <form (ngSubmit)="save()" (input)="touch()" (change)="touch()" novalidate>
+              <section class="card">
+                <div class="card-head"><h2>Basics</h2></div>
+                <div class="field">
+                  <label for="title">Title</label>
+                  <input id="title" name="title" [(ngModel)]="draft.title" maxlength="140" placeholder="e.g. Bold captions that pop" />
+                </div>
+                <div class="field">
+                  <label for="summary">Short description</label>
+                  <textarea id="summary" name="summary" rows="2" [(ngModel)]="draft.summary" maxlength="400" placeholder="One or two lines shown on the guide card"></textarea>
+                  <span class="hint">{{ draft.summary.length }}/400</span>
+                </div>
+                <div class="two">
+                  <div class="field">
+                    <label for="tools">AI tools used</label>
+                    <input id="tools" name="tools" [ngModel]="draft.tools.join(', ')" (ngModelChange)="draft.tools = split($event)" placeholder="e.g. Runway, CapCut" />
+                    <span class="hint">Separate with commas.</span>
+                  </div>
+                  <div class="field">
+                    <label for="tags">Tags</label>
+                    <input id="tags" name="tags" [ngModel]="draft.tags.join(', ')" (ngModelChange)="draft.tags = split($event)" placeholder="e.g. captions, talking head" />
+                    <span class="hint">Help people find it in search.</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <div><h2>Prompts <span class="count">{{ draft.prompts.length }}</span></h2><p class="small muted">The exact prompts, so members can copy them.</p></div>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addPrompt()"><app-icon name="plus" [size]="14" />Add prompt</button>
+                </div>
+                @for (p of draft.prompts; track $index; let i = $index; let first = $first; let last = $last) {
+                  <div class="item">
+                    <div class="item-head">
+                      <span class="num">{{ i + 1 }}</span><strong>Prompt {{ i + 1 }}</strong>
+                      <span class="tools">
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="first" (click)="move(draft.prompts, i, -1)" aria-label="Move prompt up"><app-icon name="arrow-up" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="last" (click)="move(draft.prompts, i, 1)" aria-label="Move prompt down"><app-icon name="arrow-down" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm del" (click)="removeAt(draft.prompts, i)" aria-label="Remove prompt"><app-icon name="trash" [size]="15" /></button>
+                      </span>
+                    </div>
+                    <div class="two">
+                      <div class="field"><label [for]="'pl' + i">Label</label><input [id]="'pl' + i" [name]="'pl' + i" [(ngModel)]="p.label" maxlength="120" placeholder="e.g. Caption style" /></div>
+                      <div class="field"><label [for]="'pt' + i">Tool</label><input [id]="'pt' + i" [name]="'pt' + i" [(ngModel)]="p.tool" maxlength="60" placeholder="e.g. Runway" /></div>
+                    </div>
+                    <div class="field last"><label [for]="'px' + i">Prompt text</label><textarea [id]="'px' + i" [name]="'px' + i" rows="4" class="mono" [(ngModel)]="p.text" maxlength="8000" placeholder="Paste the prompt exactly as you used it"></textarea></div>
+                  </div>
+                } @empty {
+                  <button type="button" class="add-empty" (click)="addPrompt()"><app-icon name="plus" />Add the first prompt</button>
+                }
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <div><h2>Steps <span class="count">{{ draft.steps.length }}</span></h2><p class="small muted">Each step in order. Publishing needs at least one.</p></div>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addStep()"><app-icon name="plus" [size]="14" />Add step</button>
+                </div>
+                @for (s of draft.steps; track $index; let i = $index; let first = $first; let last = $last) {
+                  <div class="item">
+                    <div class="item-head">
+                      <span class="num">{{ i + 1 }}</span><strong>Step {{ i + 1 }}</strong>
+                      <span class="tools">
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="first" (click)="move(draft.steps, i, -1)" aria-label="Move step up"><app-icon name="arrow-up" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="last" (click)="move(draft.steps, i, 1)" aria-label="Move step down"><app-icon name="arrow-down" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm del" (click)="removeAt(draft.steps, i)" aria-label="Remove step"><app-icon name="trash" [size]="15" /></button>
+                      </span>
+                    </div>
+                    <div class="two">
+                      <div class="field"><label [for]="'st' + i">What to do</label><input [id]="'st' + i" [name]="'st' + i" [(ngModel)]="s.title" maxlength="160" placeholder="e.g. Cut the clip to 30 seconds" /></div>
+                      <div class="field"><label [for]="'so' + i">Tool</label><input [id]="'so' + i" [name]="'so' + i" [(ngModel)]="s.tool" maxlength="60" placeholder="e.g. CapCut" /></div>
+                    </div>
+                    <div class="field last"><label [for]="'sb' + i">Details</label><textarea [id]="'sb' + i" [name]="'sb' + i" rows="3" [(ngModel)]="s.body" maxlength="8000" placeholder="Settings, timings and anything easy to miss"></textarea></div>
+                  </div>
+                } @empty {
+                  <button type="button" class="add-empty" (click)="addStep()"><app-icon name="plus" />Add the first step</button>
+                }
+              </section>
+            </form>
+          }
+        </div>
+
+        <aside class="rail">
           <section class="card">
-            <h2>Details</h2>
-            <label for="title">Title</label>
-            <input id="title" name="title" [(ngModel)]="draft.title" maxlength="140" placeholder="e.g. Bold captions that pop" />
-            <label for="summary">Short description</label>
-            <textarea id="summary" name="summary" rows="2" [(ngModel)]="draft.summary" maxlength="400"
-              placeholder="One or two lines shown on the guide card"></textarea>
-            <div class="two">
-              <div>
-                <label for="category">Category</label>
-                <select id="category" name="category" [(ngModel)]="draft.category">
-                  <option [ngValue]="null">No category</option>
-                  @for (c of categories(); track c.id) {
-                    <option [ngValue]="c.id">{{ c.name }}</option>
-                  }
-                </select>
-              </div>
-              <div>
-                <label for="access">Who can see it</label>
-                <select id="access" name="access" [(ngModel)]="draft.access">
-                  <option value="members">Members only</option>
-                  <option value="free">Free for everyone</option>
-                </select>
-              </div>
+            <div class="card-head"><h2>{{ isNew() ? 'Save' : 'Publish' }}</h2></div>
+            <ul class="checks">
+              @for (c of checks(); track c.label) {
+                <li [class.done]="c.done"><span class="tick"><app-icon [name]="c.done ? 'check' : 'x'" [size]="12" /></span>{{ c.label }}</li>
+              }
+            </ul>
+            <div class="btns">
+              @if (isNew()) {
+                <button type="button" class="btn btn-primary btn-block" [disabled]="busy()" (click)="save()">{{ busy() ? 'Saving…' : 'Save draft' }}</button>
+                <p class="small muted">Save the draft first, then you can publish it.</p>
+              } @else {
+                @if (status() === 'published') {
+                  <button type="button" class="btn btn-primary btn-block" [disabled]="busy() || !dirty()" (click)="save()">{{ busy() ? 'Saving…' : 'Save changes' }}</button>
+                  <button type="button" class="btn btn-secondary btn-block" [disabled]="busy()" (click)="setPublished(false)">Unpublish</button>
+                } @else {
+                  <button type="button" class="btn btn-primary btn-block" [disabled]="busy() || !ready()" (click)="setPublished(true)">{{ busy() ? 'Please wait…' : 'Publish guide' }}</button>
+                  <button type="button" class="btn btn-secondary btn-block" [disabled]="busy() || !dirty()" (click)="save()">Save draft</button>
+                  @if (!ready()) { <p class="small muted">Finish the checklist to publish.</p> }
+                }
+              }
             </div>
-            <div class="two">
-              <div>
-                <label for="tools">AI tools used (comma separated)</label>
-                <input id="tools" name="tools" [ngModel]="draft.tools.join(', ')" (ngModelChange)="draft.tools = split($event)"
-                  placeholder="e.g. Runway, CapCut" />
-              </div>
-              <div>
-                <label for="tags">Tags (comma separated)</label>
-                <input id="tags" name="tags" [ngModel]="draft.tags.join(', ')" (ngModelChange)="draft.tags = split($event)"
-                  placeholder="e.g. captions, talking head" />
+          </section>
+
+          <section class="card" (change)="touch()">
+            <div class="card-head"><h2>Settings</h2></div>
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category" name="category" [(ngModel)]="draft.category">
+                <option [ngValue]="null">No category</option>
+                @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+              </select>
+            </div>
+            <div class="field">
+              <span class="label">Who can see it</span>
+              <div class="seg acc">
+                <button type="button" [class.on]="draft.access === 'members'" (click)="setAccess('members')">Members only</button>
+                <button type="button" [class.on]="draft.access === 'free'" (click)="setAccess('free')">Free for all</button>
               </div>
             </div>
             @if (!isNew()) {
-              <label for="slug">Web address</label>
-              <div class="slug"><span>copycat.in/guides/</span><input id="slug" name="slug" [(ngModel)]="draft.slug" /></div>
-            }
-          </section>
-
-          <section class="card">
-            <h2>Pictures</h2>
-            <p class="hint">No video files: a thumbnail of the final video is enough. Pictures are shrunk before upload.</p>
-            <app-image-picker label="Thumbnail" hint="A frame from the final video. Needed to publish."
-              [(value)]="draft.media.posterUrl" (valueChange)="touch()" />
-            <app-image-picker label="Before picture (optional)" hint="A frame from the starting clip, shown to members only."
-              [(value)]="draft.media.beforeUrl" (valueChange)="touch()" />
-          </section>
-
-          <section class="card">
-            <div class="sec-head">
-              <h2>Prompts <small>{{ draft.prompts.length }}</small></h2>
-              <button type="button" class="btn-ghost" (click)="addPrompt()">Add prompt</button>
-            </div>
-            @for (p of draft.prompts; track $index; let i = $index; let first = $first; let last = $last) {
-              <div class="item">
-                <div class="item-head">
-                  <strong>Prompt {{ i + 1 }}</strong>
-                  <span class="tools">
-                    <button type="button" class="icon" [disabled]="first" (click)="move(draft.prompts, i, -1)" aria-label="Move prompt up">↑</button>
-                    <button type="button" class="icon" [disabled]="last" (click)="move(draft.prompts, i, 1)" aria-label="Move prompt down">↓</button>
-                    <button type="button" class="icon" (click)="removeAt(draft.prompts, i)" aria-label="Remove prompt">×</button>
-                  </span>
-                </div>
-                <div class="two">
-                  <div>
-                    <label [for]="'pl' + i">Label</label>
-                    <input [id]="'pl' + i" [name]="'pl' + i" [(ngModel)]="p.label" maxlength="120" placeholder="e.g. Caption style" />
-                  </div>
-                  <div>
-                    <label [for]="'pt' + i">Tool</label>
-                    <input [id]="'pt' + i" [name]="'pt' + i" [(ngModel)]="p.tool" maxlength="60" placeholder="e.g. Runway" />
-                  </div>
-                </div>
-                <label [for]="'px' + i">Prompt text</label>
-                <textarea [id]="'px' + i" [name]="'px' + i" rows="4" class="mono" [(ngModel)]="p.text" maxlength="8000"></textarea>
+              <div class="field last">
+                <label for="slug">Web address</label>
+                <div class="slug"><span>/guides/</span><input id="slug" name="slug" [(ngModel)]="draft.slug" (input)="touch()" /></div>
               </div>
-            } @empty {
-              <p class="hint">Add the exact prompts used, so members can copy them.</p>
             }
           </section>
 
           <section class="card">
-            <div class="sec-head">
-              <h2>Steps <small>{{ draft.steps.length }}</small></h2>
-              <button type="button" class="btn-ghost" (click)="addStep()">Add step</button>
-            </div>
-            @for (s of draft.steps; track $index; let i = $index; let first = $first; let last = $last) {
-              <div class="item">
-                <div class="item-head">
-                  <strong>Step {{ i + 1 }}</strong>
-                  <span class="tools">
-                    <button type="button" class="icon" [disabled]="first" (click)="move(draft.steps, i, -1)" aria-label="Move step up">↑</button>
-                    <button type="button" class="icon" [disabled]="last" (click)="move(draft.steps, i, 1)" aria-label="Move step down">↓</button>
-                    <button type="button" class="icon" (click)="removeAt(draft.steps, i)" aria-label="Remove step">×</button>
-                  </span>
-                </div>
-                <div class="two">
-                  <div>
-                    <label [for]="'st' + i">What to do</label>
-                    <input [id]="'st' + i" [name]="'st' + i" [(ngModel)]="s.title" maxlength="160" placeholder="e.g. Cut the clip to 30 seconds" />
-                  </div>
-                  <div>
-                    <label [for]="'so' + i">Tool</label>
-                    <input [id]="'so' + i" [name]="'so' + i" [(ngModel)]="s.tool" maxlength="60" placeholder="e.g. CapCut" />
-                  </div>
-                </div>
-                <label [for]="'sb' + i">Details</label>
-                <textarea [id]="'sb' + i" [name]="'sb' + i" rows="3" [(ngModel)]="s.body" maxlength="8000"
-                  placeholder="Settings, timings and anything easy to miss"></textarea>
-              </div>
-            } @empty {
-              <p class="hint">Add each step in order. Publishing needs at least one.</p>
-            }
+            <div class="card-head"><h2>Pictures</h2></div>
+            <app-image-picker label="Thumbnail" hint="A frame from the final video. Needed to publish." [(value)]="draft.media.posterUrl" (valueChange)="touch()" />
+            <app-image-picker label="Before picture" hint="Optional. A frame from the starting clip." [(value)]="draft.media.beforeUrl" (valueChange)="touch()" />
           </section>
 
           @if (!isNew()) {
-            <button type="button" class="btn-ghost danger" [disabled]="busy()" (click)="remove()">Delete guide</button>
+            <section class="card danger">
+              <h2>Delete guide</h2>
+              <p class="small muted">Removes it for everyone. This can't be undone.</p>
+              <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" (click)="remove()"><app-icon name="trash" [size]="14" />Delete guide</button>
+            </section>
           }
-        </form>
-      }
+        </aside>
+      </div>
     }
   `,
   styles: `
-    .back{display:inline-block;color:var(--faint);font-size:14px;margin-bottom:12px}
-    .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-    .actions{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
-    .badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#f4f4f5;color:var(--muted)}
-    .badge.live{background:#dcfce7;color:#166534}
-    form{display:flex;flex-direction:column;gap:16px;margin-top:8px}
-    h2{margin:0 0 14px;font-size:18px;letter-spacing:-.02em}
-    h2 small{color:var(--faint);font-weight:600;font-size:14px;margin-left:4px}
-    .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-    .sec-head h2{margin:0}
-    .two{display:grid;grid-template-columns:1fr;gap:0 14px}
+    .state{display:flex;gap:10px;align-items:center;margin-top:8px}
+    .seg button{display:inline-flex;align-items:center;gap:6px}
+    .top{margin-bottom:20px}
+    .layout{display:grid;gap:20px;align-items:start}
+    @media (min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) 320px}.rail{position:sticky;top:24px}}
+    .main form,.rail{display:flex;flex-direction:column;gap:20px}
+    h2{font-size:16px;font-weight:600}
+    .count{display:inline-flex;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--hover);font-size:12px;color:var(--text-2);align-items:center;justify-content:center;margin-left:6px;vertical-align:middle}
+    .two{display:grid;gap:0 16px}
     @media (min-width:640px){.two{grid-template-columns:1fr 1fr}}
-    .hint{color:var(--faint);font-size:14px;margin:0 0 12px}
-    .item{border:1px solid var(--line);border-radius:12px;padding:14px 14px 0;margin-top:12px;background:var(--soft)}
-    .item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-    .tools{display:flex;gap:6px}
-    .icon{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px}
-    .icon:disabled{opacity:.4;cursor:default}
-    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
-    .slug{display:flex;align-items:baseline;gap:4px}
-    .slug span{color:var(--faint);font-size:14px;white-space:nowrap}
-    .danger{color:var(--red);align-self:flex-start}
+    .item{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin-top:12px;background:var(--soft)}
+    .item-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .num{width:24px;height:24px;border-radius:50%;background:var(--fg);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .tools{margin-left:auto;display:flex;gap:2px}
+    .del:hover{color:var(--bad);background:var(--bad-50)}
+    .last{margin-bottom:0}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:13px!important}
+    .add-empty{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:22px;border:1.5px dashed var(--line-2);border-radius:12px;background:#fff;color:var(--text-2);font-weight:600;font-size:14px}
+    .add-empty:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-50)}
+    .checks{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--text-2)}
+    .checks li{display:flex;align-items:center;gap:10px}
+    .tick{width:20px;height:20px;border-radius:50%;background:var(--hover);color:#98a2b3;display:flex;align-items:center;justify-content:center}
+    .done{color:var(--fg)}
+    .done .tick{background:var(--ok-50);color:var(--ok)}
+    .btns{display:flex;flex-direction:column;gap:8px}
+    .acc{display:flex}
+    .acc button{flex:1}
+    .slug{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-xs)}
+    .slug span{padding:0 10px;color:var(--text-3);font-size:14px;background:var(--soft);align-self:stretch;display:flex;align-items:center;border-right:1px solid var(--line)}
+    .slug input{border:0!important;box-shadow:none!important;border-radius:0!important}
+    .danger h2{margin-bottom:4px}
+    .danger p{margin-bottom:12px}
   `,
 })
 export class GuideEditor implements OnInit {
@@ -276,6 +313,19 @@ export class GuideEditor implements OnInit {
   }
 
   protected split = splitList;
+
+  /** What publishing needs, read fresh on every render. */
+  protected checks = () => [
+    { label: 'Title', done: Boolean(this.draft.title.trim()) },
+    { label: 'Thumbnail', done: Boolean(this.draft.media.posterUrl) },
+    { label: 'At least one step', done: this.draft.steps.some((s) => s.title.trim() || s.body.trim()) },
+  ];
+  protected ready = () => this.checks().every((c) => c.done);
+
+  setAccess(value: 'free' | 'members'): void {
+    this.draft.access = value;
+    this.touch();
+  }
 
   touch(): void {
     this.dirty.set(true);

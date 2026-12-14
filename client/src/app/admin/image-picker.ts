@@ -2,6 +2,7 @@ import { Component, inject, input, model, signal } from '@angular/core';
 import { AdminService } from './admin.service';
 import { mediaUrl } from '../core/config';
 import { errorMessage } from '../core/api-error';
+import { Icon } from '../shared/icon';
 
 const MAX_SIDE = 1280; // a 9:16 reel thumbnail ends up 720 × 1280 at most
 
@@ -26,20 +27,23 @@ async function shrink(file: File): Promise<{ data: string; width: number; height
 
 @Component({
   selector: 'app-image-picker',
+  imports: [Icon],
   template: `
     <div class="picker">
-      <div class="thumb" [class.empty]="!value()">
-        @if (value()) { <img [src]="src()" alt="" /> } @else { <span>9:16</span> }
-      </div>
+      <button type="button" class="thumb" [class.empty]="!value()" [disabled]="busy()" (click)="file.click()" [attr.aria-label]="(value() ? 'Replace ' : 'Upload ') + label()">
+        @if (busy()) { <span class="spin"></span> }
+        @else if (value()) { <img [src]="src()" alt="" /> }
+        @else { <app-icon name="image" [size]="22" /><span>9:16</span> }
+      </button>
       <div class="side">
         <strong>{{ label() }}</strong>
         <p class="hint">{{ hint() }}</p>
         <div class="row">
-          <button type="button" class="btn-ghost" [disabled]="busy()" (click)="file.click()">
-            {{ busy() ? 'Uploading…' : value() ? 'Replace' : 'Upload picture' }}
+          <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" (click)="file.click()">
+            {{ busy() ? 'Uploading…' : value() ? 'Replace' : 'Upload' }}
           </button>
           @if (value() && !busy()) {
-            <button type="button" class="btn-ghost" (click)="value.set('')">Remove</button>
+            <button type="button" class="btn btn-plain btn-sm" (click)="value.set('')">Remove</button>
           }
         </div>
         <input #file type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="pick($event)" />
@@ -48,15 +52,20 @@ async function shrink(file: File): Promise<{ data: string; width: number; height
     </div>
   `,
   styles: `
-    .picker{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
-    .thumb{width:90px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#f4f4f5;flex-shrink:0;display:flex;align-items:center;justify-content:center}
-    .thumb.empty{border:1px dashed var(--line)}
-    .thumb span{color:var(--faint);font-size:12px;font-weight:600}
+    .picker{display:flex;gap:14px;align-items:flex-start}
+    :host{display:block}
+    :host+:host{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+    .thumb{width:76px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--soft);flex-shrink:0;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:1px solid var(--line);padding:0;color:#98a2b3}
+    .thumb.empty{border:1.5px dashed var(--line-2)}
+    .thumb.empty:hover{border-color:var(--brand);color:var(--brand)}
+    .thumb span{font-size:11px;font-weight:600}
     .thumb img{width:100%;height:100%;object-fit:cover}
+    .spin{width:20px;height:20px;border:2px solid var(--line-2);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
     .side{min-width:0}
-    .hint{color:var(--faint);font-size:13px;margin:2px 0 8px}
-    .row{display:flex;gap:8px;flex-wrap:wrap}
-    .msg{margin-top:6px}
+    .side strong{font-size:14px}
+    .hint{color:var(--text-3);font-size:13px;margin:2px 0 10px}
+    .row{display:flex;gap:6px;flex-wrap:wrap}
   `,
 })
 export class ImagePicker {

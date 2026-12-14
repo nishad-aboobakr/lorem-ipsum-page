@@ -1,53 +1,80 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { Icon } from '../../shared/icon';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/api-error';
 
 @Component({
   selector: 'app-account',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, RouterLink, Icon],
   template: `
-    <main class="wrap" style="padding:32px 16px 64px">
+    <div class="container-sm page">
       @if (auth.user(); as user) {
-        <h1 class="page-title">Your account</h1>
-        <p class="sub">Signed in as {{ user.email }}</p>
+        <div class="page-head">
+          <div class="who">
+            <span class="avatar">{{ initials(user.name) }}</span>
+            <div>
+              <h1 class="page-title">{{ user.name }}</h1>
+              <p class="sub">{{ user.email }}</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary" (click)="signOut()"><app-icon name="logout" [size]="16" />Log out</button>
+        </div>
 
         <section class="card">
+          <div class="card-head"><h2>Membership</h2>
+            @if (user.role === 'admin') { <span class="badge badge-info">Admin</span> }
+            @else if (user.access.active) { <span class="badge badge-ok">Active</span> }
+            @else { <span class="badge">Free</span> }
+          </div>
+          <p class="muted">
+            @if (user.role === 'admin') { You're an admin, so you can see every guide and manage the site. }
+            @else if (user.access.active) { You can open every guide until {{ user.access.endsAt | date: 'd MMMM y' }}. }
+            @else { You can open the free guides. Membership is opening soon and will unlock the rest. }
+          </p>
+          @if (user.role === 'admin') { <a routerLink="/admin" class="btn btn-secondary btn-sm mt"><app-icon name="grid" [size]="16" />Open admin dashboard</a> }
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>Profile</h2></div>
           <dl>
             <dt>Name</dt><dd>{{ user.name }}</dd>
             <dt>Email</dt><dd>{{ user.email }}</dd>
-            <dt>Access</dt>
-            <dd>
-              @if (user.role === 'admin') { Admin, full access }
-              @else if (user.access.active) { Member until {{ user.access.endsAt | date: 'd MMM y' }} }
-              @else { Free guides only }
-            </dd>
+            @if (user.createdAt) { <dt>Joined</dt><dd>{{ user.createdAt | date: 'd MMMM y' }}</dd> }
           </dl>
         </section>
 
-        <section class="card" style="margin-top:16px">
-          <h2>Change password</h2>
-          <form class="field" (ngSubmit)="changePassword()" novalidate>
-            <label for="current">Current password</label>
-            <input id="current" name="current" type="password" autocomplete="current-password" [(ngModel)]="current" />
-            <label for="next">New password</label>
-            <input id="next" name="next" type="password" autocomplete="new-password" minlength="8" [(ngModel)]="next" />
-            <button type="submit" class="btn-red" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Change password' }}</button>
-            <p class="msg" [class.err]="!ok()" [class.ok]="ok()" aria-live="polite">{{ message() }}</p>
+        <section class="card">
+          <div class="card-head"><h2>Change password</h2></div>
+          <form (ngSubmit)="changePassword()" novalidate class="pwform">
+            <div class="field">
+              <label for="current">Current password</label>
+              <input id="current" name="current" type="password" autocomplete="current-password" [(ngModel)]="current" />
+            </div>
+            <div class="field">
+              <label for="next">New password</label>
+              <input id="next" name="next" type="password" autocomplete="new-password" minlength="8" [(ngModel)]="next" />
+              <span class="hint">At least 8 characters.</span>
+            </div>
+            @if (message()) { <div class="alert mb" [class.alert-ok]="ok()" [class.alert-error]="!ok()" role="status">{{ message() }}</div> }
+            <button type="submit" class="btn btn-primary" [disabled]="busy() || !current || !next">{{ busy() ? 'Saving…' : 'Update password' }}</button>
           </form>
         </section>
-
-        <button type="button" class="btn-ghost" style="margin-top:16px" (click)="signOut()">Log out</button>
       }
-    </main>
+    </div>
   `,
   styles: `
-    dl{display:grid;grid-template-columns:90px 1fr;gap:10px 16px;margin:0}
-    dt{color:var(--faint);font-size:14px}
-    dd{margin:0;font-weight:600}
-    h2{margin:0 0 16px;font-size:18px;letter-spacing:-.02em}
+    .who{display:flex;align-items:center;gap:16px}
+    .avatar{width:56px;height:56px;border-radius:50%;background:var(--fg);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+    .card+.card{margin-top:16px}
+    .mt{margin-top:14px}
+    .mb{margin-bottom:14px}
+    dl{display:grid;grid-template-columns:110px 1fr;gap:12px 16px;margin:0;font-size:14px}
+    dt{color:var(--text-3)}
+    dd{margin:0;font-weight:500;word-break:break-word}
+    .pwform{max-width:420px}
   `,
 })
 export class Account {
@@ -73,6 +100,10 @@ export class Account {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  initials(name: string): string {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
   }
 
   signOut(): void {
