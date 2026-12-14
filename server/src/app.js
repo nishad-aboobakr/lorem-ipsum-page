@@ -10,10 +10,32 @@ import imageRoutes from "./routes/images.js";
 import paymentRoutes, { webhookRouter } from "./routes/payments.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
 
+const PRIVATE_IP = /^(::ffff:)?(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^::1$|^f[cd]/i;
+let proxyChecked = false;
+// Logs once (no addresses) how requests arrive through Render's proxies, to tune "trust proxy".
+function proxyCheck(req, res, next) {
+  if (!proxyChecked && req.path.startsWith("/api/")) {
+    proxyChecked = true;
+    const hops = (req.get("x-forwarded-for") || "").split(",").filter((s) => s.trim()).length;
+    console.log(`proxy check: forwarded hops=${hops} reqIpPrivate=${PRIVATE_IP.test(req.ip || "")} cfConnectingIp=${Boolean(req.get("cf-connecting-ip"))} trueClientIp=${Boolean(req.get("true-client-ip"))}`);
+  }
+  next();
+}
+
 export function createApp() {
   const app = express();
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
+  app.use((req, res, next) => {
+    res.set({
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+    });
+    next();
+  });
+  app.use(proxyCheck);
   // Razorpay's webhook is signed over the raw body, so it is read before the JSON parser.
   app.use("/api/payments/webhook", webhookRouter);
   // Picture uploads are bigger than other requests, so they get their own body limit first.

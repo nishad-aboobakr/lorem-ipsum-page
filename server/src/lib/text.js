@@ -1,4 +1,5 @@
 import { HttpError } from "../middleware/errors.js";
+import { SIGNED_IMAGE_RE } from "./signing.js";
 
 export function slugify(value) {
   return String(value || "")
@@ -37,6 +38,9 @@ export function imageRef(value, field) {
   const out = str(value, field, 2000);
   if (!out) return "";
   if (/^\/api\/images\/[a-f0-9]{24}$/.test(out)) return out;
+  // The admin pages get signed links; only the plain path is stored.
+  const signed = SIGNED_IMAGE_RE.exec(out);
+  if (signed) return signed[1];
   return url(out, field);
 }
 

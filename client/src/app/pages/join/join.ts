@@ -2,6 +2,7 @@ import { Component, NgZone, OnInit, computed, inject, signal } from '@angular/co
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Icon } from '../../shared/icon';
+import { VerifyNotice } from '../../shared/verify-notice';
 import { AuthService } from '../../core/auth.service';
 import { AuthDialogService } from '../../core/auth-dialog.service';
 import { errorMessage } from '../../core/api-error';
@@ -14,7 +15,7 @@ type RazorpayCtor = new (options: Record<string, unknown>) => {
 
 @Component({
   selector: 'app-join',
-  imports: [DatePipe, RouterLink, Icon],
+  imports: [DatePipe, RouterLink, Icon, VerifyNotice],
   template: `
     <div class="container page">
       <header class="head">
@@ -33,6 +34,7 @@ type RazorpayCtor = new (options: Record<string, unknown>) => {
       } @else {
         @if (error()) { <div class="alert alert-error mb" role="alert"><app-icon name="alert" [size]="16" />{{ error() }}</div> }
 
+        @if (!auth.isAdmin()) { <app-verify-notice /> }
         @if (auth.isAdmin()) {
           <div class="alert alert-info mb">You're an admin, so every guide is already open to you.</div>
         } @else if (auth.user()?.access?.active) {

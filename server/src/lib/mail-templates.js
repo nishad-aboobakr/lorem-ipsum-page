@@ -97,3 +97,23 @@ export function resetPasswordEmail({ name, link, minutes }) {
     text: plain(content),
   };
 }
+
+export function verifyEmail({ name, link, hours }) {
+  const first = String(name || "").trim().split(/\s+/)[0] || "there";
+  const content = {
+    preheader: "Confirm your email to finish setting up your account.",
+    heading: "Confirm your email",
+    paragraphs: [
+      `Hi ${first},`,
+      `Thanks for joining copycat.video. Tap the button below to confirm this is your email. You'll need to confirm it before you can buy a membership. The link works for ${hours} hours.`,
+    ],
+    action: { href: link, label: "Confirm my email" },
+    note: "Didn't sign up? You can ignore this email and nothing will happen.",
+    reason: "You're getting this because this email was used to create a copycat.video account.",
+  };
+  return {
+    subject: "Confirm your email for copycat.video",
+    html: layout(content),
+    text: plain(content),
+  };
+}

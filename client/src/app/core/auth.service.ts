@@ -67,6 +67,18 @@ export class AuthService {
     return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/reset`, { token, password })));
   }
 
+  /** Confirms the email with the emailed link and signs in. */
+  async verifyEmail(token: string): Promise<User> {
+    return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/verify`, { token })));
+  }
+
+  /** Sends a fresh confirmation link to the signed-in member. True when the email was already confirmed. */
+  async resendVerification(): Promise<boolean> {
+    const res = await firstValueFrom(this.http.post<{ alreadyVerified?: boolean }>(`${API_BASE}/api/auth/verify/resend`, {}));
+    if (res.alreadyVerified) await this.refresh();
+    return !!res.alreadyVerified;
+  }
+
   /** Reloads the signed-in user, for example after a payment. */
   async refresh(): Promise<User | null> {
     this.loaded = this.fetchMe();

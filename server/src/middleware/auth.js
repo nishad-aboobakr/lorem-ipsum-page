@@ -48,9 +48,10 @@ export function requireAdmin(req, res, next) {
   next();
 }
 
-// Promotes an account to admin when its email is listed in ADMIN_EMAILS.
+// Promotes an account to admin when its email is listed in ADMIN_EMAILS, but only once
+// the owner has confirmed the email, so nobody can claim an admin address by signing up with it.
 export async function applyAdminList(user) {
-  if (user.role !== "admin" && config.adminEmails.includes(user.email)) {
+  if (user.role !== "admin" && user.isEmailVerified() && config.adminEmails.includes(user.email)) {
     user.role = "admin";
     await user.save();
   }

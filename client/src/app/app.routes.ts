@@ -38,6 +38,11 @@ export const routes: Routes = [
     title: 'Set a new password · copycat.video',
   },
   {
+    path: 'verify-email',
+    loadComponent: () => import('./pages/verify/verify').then((m) => m.VerifyEmail),
+    title: 'Confirm your email · copycat.video',
+  },
+  {
     path: 'privacy',
     loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
     data: { doc: 'privacy' },

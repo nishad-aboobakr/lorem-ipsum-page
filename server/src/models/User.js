@@ -17,6 +17,10 @@ const userSchema = new mongoose.Schema({
   // Password reset: only a hash of the emailed token is stored.
   resetTokenHash: { type: String, default: null, index: { sparse: true } },
   resetTokenExpires: { type: Date, default: null },
+  // Email confirmation. Accounts made before confirmation existed have no value here and count as confirmed.
+  emailVerified: { type: Boolean },
+  verifyTokenHash: { type: String, default: null, index: { sparse: true } },
+  verifyTokenExpires: { type: Date, default: null },
   // Sign-ins issued before this time stop working (set when the password changes).
   passwordChangedAt: { type: Date, default: null },
   savedGuides: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Guide" }], default: [] },
@@ -27,12 +31,17 @@ userSchema.methods.hasActiveAccess = function () {
   return Boolean(this.access?.endsAt && this.access.endsAt > new Date());
 };
 
+userSchema.methods.isEmailVerified = function () {
+  return this.emailVerified !== false;
+};
+
 userSchema.methods.toPublic = function () {
   return {
     id: this._id,
     name: this.name,
     email: this.email,
     role: this.role,
+    emailVerified: this.isEmailVerified(),
     access: {
       active: this.hasActiveAccess(),
       plan: this.access?.plan || null,

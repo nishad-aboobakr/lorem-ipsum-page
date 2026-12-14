@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { signImage } from "../lib/signing.js";
 
 const promptSchema = new mongoose.Schema(
   {
@@ -101,6 +102,8 @@ const guideSchema = new mongoose.Schema(
 
 guideSchema.index({ status: 1, publishedAt: -1 });
 guideSchema.index({ category: 1, status: 1 });
+// The picture route looks up whether a picture is a published thumbnail.
+guideSchema.index({ "media.posterUrl": 1 });
 
 /** What publishing needs; returns a list of plain-language problems. */
 guideSchema.methods.publishProblems = function publishProblems() {
@@ -117,6 +120,7 @@ const STILL = ["imageUrl", "title", "caption"];
 const STAT = ["value", "label"];
 const BEAT = ["start", "end", "title", "body"];
 const DOWNLOAD = ["name", "description", "size", "url"];
+const signedStills = (list) => plain(list, STILL).map((st) => ({ ...st, imageUrl: signImage(st.imageUrl) }));
 
 /** Every uploaded or linked picture the guide uses. */
 guideSchema.methods.imageRefs = function imageRefs() {
@@ -136,11 +140,11 @@ guideSchema.methods.toAdmin = function toAdmin() {
     access: this.access,
     status: this.status,
     publishedAt: this.publishedAt,
-    media: { posterUrl: this.media?.posterUrl || "", beforeUrl: this.media?.beforeUrl || "", reelUrl: this.media?.reelUrl || "" },
+    media: { posterUrl: signImage(this.media?.posterUrl), beforeUrl: signImage(this.media?.beforeUrl), reelUrl: this.media?.reelUrl || "" },
     prompts: this.prompts.map((p) => ({ id: p._id.toString(), label: p.label, tool: p.tool, text: p.text })),
     steps: this.steps.map((s) => ({ id: s._id.toString(), title: s.title, body: s.body, tool: s.tool })),
     needs: plain(this.needs, NOTE),
-    stills: plain(this.stills, STILL),
+    stills: signedStills(this.stills),
     stats: plain(this.stats, STAT),
     beats: plain(this.beats, BEAT),
     takeaways: plain(this.takeaways, NOTE),
@@ -196,8 +200,8 @@ guideSchema.methods.toMember = function toMember(user, { full = false } = {}) {
     out.stats = plain(this.stats, STAT);
     out.counts = { stills: this.stills.length, beats: this.beats.length, takeaways: this.takeaways.length, downloads: this.downloads.length };
     if (!locked) {
-      out.media = { beforeUrl: this.media?.beforeUrl || "" };
-      out.stills = plain(this.stills, STILL);
+      out.media = { beforeUrl: signImage(this.media?.beforeUrl) };
+      out.stills = signedStills(this.stills);
       out.beats = plain(this.beats, BEAT);
       out.takeaways = plain(this.takeaways, NOTE);
       out.downloads = plain(this.downloads, DOWNLOAD);

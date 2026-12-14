@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { Image, imagePath } from "../models/Image.js";
 import { asyncHandler, HttpError } from "../middleware/errors.js";
+import { signImage } from "../lib/signing.js";
 
 const router = Router();
 const MAX_BYTES = 1.5 * 1024 * 1024;
@@ -28,7 +29,7 @@ router.post("/", asyncHandler(async (req, res) => {
     width: dim(req.body?.width), height: dim(req.body?.height),
     createdBy: req.user._id,
   });
-  res.status(201).json({ url: imagePath(image._id), size: buf.length });
+  res.status(201).json({ url: signImage(imagePath(image._id)), size: buf.length });
 }));
 
 export default router;

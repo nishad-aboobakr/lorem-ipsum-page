@@ -5,6 +5,8 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  /** False until the member opens the confirmation link. Older accounts count as confirmed. */
+  emailVerified: boolean;
   access: { active: boolean; plan: string | null; endsAt: string | null };
   createdAt?: string;
 }

@@ -30,6 +30,9 @@ router.post("/payments/order", ready, requireAuth, rateLimit({ windowMs: 15 * 60
   const plan = mongoose.isValidObjectId(planId) ? await Plan.findOne({ _id: planId, active: true }) : null;
   if (!plan) throw new HttpError(404, "That plan isn't available.", "not_found");
   if (req.user.role === "admin") throw new HttpError(400, "Admins already see every guide.", "admin");
+  if (!req.user.isEmailVerified()) {
+    throw new HttpError(403, "Please confirm your email first. We sent you a link when you signed up, and you can send a new one from your account page.", "unverified");
+  }
 
   let order;
   try {

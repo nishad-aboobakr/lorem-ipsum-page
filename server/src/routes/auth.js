@@ -3,17 +3,21 @@ import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { config } from "../config.js";
 import { mailReady, sendMail } from "../lib/mail.js";
-import { resetPasswordEmail } from "../lib/mail-templates.js";
+import { resetPasswordEmail, verifyEmail } from "../lib/mail-templates.js";
 import { User } from "../models/User.js";
 import { HttpError, asyncHandler } from "../middleware/errors.js";
 import { ready, requireAuth, signToken, applyAdminList } from "../middleware/auth.js";
-import { rateLimit } from "../middleware/rateLimit.js";
+import { rateLimit, accountGuard } from "../middleware/rateLimit.js";
 
 const router = Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
 const RESET_MINUTES = 30;
+const VERIFY_HOURS = 48;
+const verifyLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
+// Wrong passwords are also counted per account, so guessing from many addresses is slowed too.
+const signinGuard = accountGuard({ windowMs: 15 * 60 * 1000, max: 8 });
 
 const USED_LINK = "This reset link has expired or was already used. Please ask for a new one.";
 
@@ -24,6 +28,19 @@ const markPasswordChanged = (user) => { user.passwordChangedAt = new Date(Date.n
 
 const session = (user) => ({ token: signToken(user), user: user.toPublic() });
 
+const VERIFY_USED = "This confirmation link has expired or was already used. Sign in and ask for a new one from your account page.";
+
+/** Stores a fresh confirmation token on the user and emails the link. Returns false when mail isn't set up. */
+async function sendVerifyEmail(user) {
+  if (!mailReady()) return false;
+  const token = crypto.randomBytes(32).toString("hex");
+  user.verifyTokenHash = hashToken(token);
+  user.verifyTokenExpires = new Date(Date.now() + VERIFY_HOURS * 60 * 60 * 1000);
+  await user.save();
+  await sendMail({ to: user.email, ...verifyEmail({ name: user.name, link: `${config.appUrl}/verify-email?token=${token}`, hours: VERIFY_HOURS }) });
+  return true;
+}
+
 router.post("/signup", limiter, ready, asyncHandler(async (req, res) => {
   const name = String(req.body?.name || "").trim();
   const email = String(req.body?.email || "").trim().toLowerCase();
@@ -33,18 +50,28 @@ router.post("/signup", limiter, ready, asyncHandler(async (req, res) => {
   if (!EMAIL_RE.test(email)) throw new HttpError(400, "Please enter a valid email.", "invalid");
   if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters.", "invalid");
   if (await User.exists({ email })) throw new HttpError(409, "An account with this email already exists.", "exists");
-  let user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, 12), lastLoginAt: new Date() });
-  user = await applyAdminList(user);
+  const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, 12), emailVerified: false, lastLoginAt: new Date() });
+  // The account works at once; confirming the email is needed before paying or getting admin rights.
+  try {
+    await sendVerifyEmail(user);
+  } catch (err) {
+    console.error("Confirmation email failed:", err.message);
+  }
   res.status(201).json(session(user));
 }));
 
 router.post("/signin", limiter, ready, asyncHandler(async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
+  if (signinGuard.blocked(email)) {
+    throw new HttpError(429, "Too many wrong passwords for this account. Please wait 15 minutes or reset your password.", "account_locked");
+  }
   const user = await User.findOne({ email });
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    signinGuard.fail(email);
     throw new HttpError(401, "Wrong email or password.", "bad_credentials");
   }
+  signinGuard.clear(email);
   if (user.status !== "active") throw new HttpError(403, "This account is blocked.", "blocked");
   user.lastLoginAt = new Date();
   await user.save();
@@ -112,8 +139,9 @@ router.post("/reset", limiter, ready, asyncHandler(async (req, res) => {
   // not even for two requests sent at once.
   const user = await User.findOneAndUpdate(
     { resetTokenHash: hashToken(token), resetTokenExpires: { $gt: new Date() } },
-    { $set: { resetTokenHash: null, resetTokenExpires: null } },
-    { new: true },
+    // The link reached this inbox, so it also confirms the email.
+    { $set: { resetTokenHash: null, resetTokenExpires: null, emailVerified: true, verifyTokenHash: null, verifyTokenExpires: null } },
+    { returnDocument: "after" },
   );
   if (!user) throw new HttpError(400, USED_LINK, "bad_token");
   if (user.status !== "active") throw new HttpError(403, "This account is blocked.", "blocked");
@@ -121,8 +149,38 @@ router.post("/reset", limiter, ready, asyncHandler(async (req, res) => {
   markPasswordChanged(user);
   user.lastLoginAt = new Date();
   await user.save();
+  signinGuard.clear(user.email);
   await applyAdminList(user);
   res.json(session(user));
+}));
+
+// Confirms the email with the link sent at sign up, then signs in.
+router.post("/verify", limiter, ready, asyncHandler(async (req, res) => {
+  const token = String(req.body?.token || "");
+  if (!/^[a-f0-9]{64}$/.test(token)) throw new HttpError(400, VERIFY_USED, "bad_token");
+  const user = await User.findOneAndUpdate(
+    { verifyTokenHash: hashToken(token), verifyTokenExpires: { $gt: new Date() } },
+    { $set: { emailVerified: true, verifyTokenHash: null, verifyTokenExpires: null } },
+    { returnDocument: "after" },
+  );
+  if (!user) throw new HttpError(400, VERIFY_USED, "bad_token");
+  if (user.status !== "active") throw new HttpError(403, "This account is blocked.", "blocked");
+  await applyAdminList(user);
+  res.json(session(user));
+}));
+
+// Sends a new confirmation link to the signed-in member.
+router.post("/verify/resend", verifyLimiter, ready, requireAuth, asyncHandler(async (req, res) => {
+  if (req.user.isEmailVerified()) return res.json({ ok: true, alreadyVerified: true });
+  let sent;
+  try {
+    sent = await sendVerifyEmail(req.user);
+  } catch (err) {
+    console.error("Confirmation email failed:", err.message);
+    throw new HttpError(502, "We couldn't send the email just now. Please try again in a few minutes.", "mail_failed");
+  }
+  if (!sent) throw new HttpError(503, "Email isn't set up yet. Please contact us.", "mail_off");
+  res.json({ ok: true });
 }));
 
 export default router;

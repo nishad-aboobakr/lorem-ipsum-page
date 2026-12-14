@@ -12,7 +12,7 @@ export async function markPaid(orderId, { paymentId, method, by }) {
   const payment = await Payment.findOneAndUpdate(
     { orderId, status: { $ne: "paid" } },
     { $set: { status: "paid", paymentId, method: method || null, confirmedBy: by, paidAt: new Date(), error: null } },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!payment) return Payment.findOne({ orderId });
 

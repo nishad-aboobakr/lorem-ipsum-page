@@ -22,3 +22,25 @@ export function rateLimit({ windowMs = 15 * 60 * 1000, max = 20 } = {}) {
     next();
   };
 }
+
+/** Counts failures per key (an email) and blocks the key once it has too many in the window. */
+export function accountGuard({ windowMs = 15 * 60 * 1000, max = 8 } = {}) {
+  const fails = new Map();
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of fails) if (v.reset <= now) fails.delete(k);
+  }, windowMs).unref();
+  const live = (key) => {
+    const entry = fails.get(key);
+    return entry && entry.reset > Date.now() ? entry : null;
+  };
+  return {
+    blocked: (key) => (live(key)?.count || 0) >= max,
+    fail(key) {
+      const entry = live(key) || { count: 0, reset: Date.now() + windowMs };
+      entry.count += 1;
+      fails.set(key, entry);
+    },
+    clear: (key) => fails.delete(key),
+  };
+}

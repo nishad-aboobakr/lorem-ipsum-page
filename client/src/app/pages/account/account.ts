@@ -3,12 +3,13 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Icon } from '../../shared/icon';
+import { VerifyNotice } from '../../shared/verify-notice';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/api-error';
 
 @Component({
   selector: 'app-account',
-  imports: [FormsModule, DatePipe, RouterLink, Icon],
+  imports: [FormsModule, DatePipe, RouterLink, Icon, VerifyNotice],
   template: `
     <div class="container-sm page">
       @if (auth.user(); as user) {
@@ -22,6 +23,8 @@ import { errorMessage } from '../../core/api-error';
           </div>
           <button type="button" class="btn btn-secondary" (click)="signOut()"><app-icon name="logout" [size]="16" />Log out</button>
         </div>
+
+        <app-verify-notice />
 
         <section class="card">
           <div class="card-head"><h2>Membership</h2>
