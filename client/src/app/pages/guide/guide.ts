@@ -125,7 +125,8 @@ import { GuideSections } from '../../shared/guide-sections';
   `,
   styles: `
     .crumbs a+app-icon{color:var(--text-3)}
-    .hero{display:grid;gap:28px;margin-top:12px;padding-bottom:36px;border-bottom:1px solid var(--line)}
+    .hero{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:12px;padding-bottom:36px;border-bottom:1px solid var(--line)}
+    .intro{min-width:0}
     @media (min-width:860px){.hero{grid-template-columns:320px 1fr;gap:56px;align-items:center}}
     .media{display:flex;flex-direction:column;gap:12px;align-items:center}
     .poster-wrap{position:relative;width:100%;max-width:320px}
@@ -147,6 +148,18 @@ import { GuideSections } from '../../shared/guide-sections';
     .stat strong{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
     .stat span{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
     .actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media (max-width:520px){
+      .hero{gap:22px;padding-bottom:28px}
+      .lead{font-size:16px}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}
+      .stat:last-child:nth-child(odd){grid-column:1/-1}
+      .stat{padding:12px 14px}
+      .stat strong{font-size:20px}
+      .stat span{font-size:11px}
+      .actions>*{flex:1 1 0;justify-content:center}
+      .actions>:first-child{flex:1 1 100%}
+      .locked{padding:24px 20px;margin-top:32px}
+    }
     .body{max-width:820px;margin:0 auto;padding-top:8px}
     .locked{margin-top:40px;border-radius:20px;background:#0c111d;color:#fff;padding:32px;display:grid;gap:24px;position:relative;overflow:hidden}
     .locked::before{content:"";position:absolute;inset:auto -80px -120px auto;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(225,29,46,.45),transparent 70%)}

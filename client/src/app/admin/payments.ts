@@ -51,7 +51,7 @@ import { Icon } from '../shared/icon';
     } @else {
       <div class="table-card">
         <div class="table-scroll">
-          <table class="table">
+          <table class="table stack">
             <thead><tr><th>Member</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
             <tbody>
               @for (p of payments(); track p.id) {
@@ -92,6 +92,7 @@ import { Icon } from '../shared/icon';
   styles: `
     .mb{margin-bottom:14px}
     .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+    @media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
     .stat{padding:16px 18px;display:flex;flex-direction:column;gap:2px}
     .stat strong{font-size:26px;font-weight:700;letter-spacing:-.02em}
     .row-sk{height:52px;margin:12px 16px;border-radius:8px}

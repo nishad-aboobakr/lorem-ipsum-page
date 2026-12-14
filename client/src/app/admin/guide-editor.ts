@@ -387,13 +387,19 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
           }
         </aside>
       </div>
+      <div class="savebar" [class.show]="(isNew() || dirty()) && !preview()">
+        <span class="small muted">{{ isNew() ? 'Not saved yet' : 'Unsaved changes' }}</span>
+        <button type="button" class="btn btn-primary btn-sm" [disabled]="busy()" (click)="save()">{{ busy() ? 'Saving…' : isNew() ? 'Save draft' : 'Save changes' }}</button>
+      </div>
     }
   `,
   styles: `
     .state{display:flex;gap:10px;align-items:center;margin-top:8px}
     .seg button{display:inline-flex;align-items:center;gap:6px}
     .top{margin-bottom:20px}
-    .layout{display:grid;gap:20px;align-items:start}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+    .savebar{display:none}
+    @media (max-width:1099px){.savebar.show{display:flex;position:sticky;bottom:12px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg);padding:10px 12px 10px 16px;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}}
     @media (min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) 320px}.rail{position:sticky;top:24px}}
     .main form,.rail{display:flex;flex-direction:column;gap:20px}
     h2{font-size:16px;font-weight:600}

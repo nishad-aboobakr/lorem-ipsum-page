@@ -186,6 +186,7 @@ import { Icon, IconName } from '../../shared/icon';
     details[open] summary app-icon{transform:rotate(45deg)}
     details p{margin-top:10px;color:var(--text-2)}
     .final{margin:96px 0;padding:56px 24px;border-radius:24px;text-align:center;background:radial-gradient(600px 240px at 50% 0,rgba(225,29,46,.35),transparent 70%),#101828;color:#fff}
+    @media (max-width:640px){.sec{padding-top:56px}.band{margin-top:56px;padding-bottom:56px}.band .sec{padding-top:52px}.final{margin:64px 0;padding:40px 20px;border-radius:20px}}
     .final h2{margin-bottom:10px}
     .final p{margin:0 0 26px;color:#d0d5dd}
   `,

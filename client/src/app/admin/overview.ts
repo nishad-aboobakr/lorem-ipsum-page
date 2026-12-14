@@ -39,7 +39,7 @@ import { Icon } from '../shared/icon';
             <a routerLink="/admin/guides" class="link small">View all</a>
           </div>
           @if (recent().length) {
-            <table class="table">
+            <table class="table stack">
               <tbody>
                 @for (g of recent(); track g.id) {
                   <tr>

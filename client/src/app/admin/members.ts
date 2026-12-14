@@ -48,7 +48,7 @@ const DAY = 24 * 60 * 60 * 1000;
     } @else {
       <div class="table-card">
         <div class="table-scroll">
-          <table class="table">
+          <table class="table stack">
             <thead><tr><th>Name</th><th>Access</th><th>Role</th><th>Joined</th><th></th></tr></thead>
             <tbody>
               @for (m of members(); track m.id) {
@@ -66,7 +66,7 @@ const DAY = 24 * 60 * 60 * 1000;
                     @else { <span class="badge">Free guides</span> }
                   </td>
                   <td class="small">{{ m.role === 'admin' ? 'Admin' : 'Member' }}</td>
-                  <td class="small muted nowrap">{{ m.createdAt | date: 'd MMM y' }}</td>
+                  <td class="small muted nowrap" data-label="Joined">{{ m.createdAt | date: 'd MMM y' }}</td>
                   <td class="go"><app-icon name="chevron-right" [size]="16" /></td>
                 </tr>
               }
@@ -154,6 +154,7 @@ const DAY = 24 * 60 * 60 * 1000;
     .row-sk{height:52px;margin:12px 16px;border-radius:8px}
     .click{cursor:pointer}
     .sel td{background:var(--brand-50)!important}
+    tr.sel{background:var(--brand-50)}
     .person{display:flex;align-items:center;gap:12px}
     .avatar{width:34px;height:34px;border-radius:50%;background:var(--hover);color:var(--text-2);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
     .avatar.lg{width:44px;height:44px;font-size:16px;background:var(--fg);color:#fff}

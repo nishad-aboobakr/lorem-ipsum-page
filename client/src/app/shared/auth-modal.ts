@@ -83,6 +83,7 @@ import { Icon } from './icon';
   `,
   styles: `
     .box{padding:32px 28px 24px}
+    @media (max-width:400px){.box{padding:28px 20px 20px}}
     .close{position:absolute;top:12px;right:12px}
     .head{text-align:center;margin-bottom:22px}
     .mark{width:44px;height:44px;border-radius:12px;background:var(--brand);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:var(--sh-md)}

@@ -70,7 +70,7 @@ const EMPTY: Draft = { id: null, name: '', description: '', rupees: null, durati
     } @else {
       <div class="table-card">
         <div class="table-scroll">
-          <table class="table">
+          <table class="table stack">
             <thead><tr><th>Plan</th><th>Price</th><th>Length</th><th>Status</th><th></th></tr></thead>
             <tbody>
               @for (p of plans(); track p.id) {

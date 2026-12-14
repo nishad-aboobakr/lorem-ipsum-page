@@ -54,7 +54,7 @@ import { errorMessage } from '../core/api-error';
     } @else {
       <div class="table-card">
         <div class="table-scroll">
-          <table class="table">
+          <table class="table stack">
             <thead>
               <tr><th>Guide</th><th>Status</th><th>Access</th><th>Content</th><th class="num">Last edited</th><th></th></tr>
             </thead>
@@ -73,7 +73,7 @@ import { errorMessage } from '../core/api-error';
                     {{ g.promptCount }} prompts · {{ g.stepCount }} steps
                     @if (!g.hasThumbnail) { <div class="warn"><app-icon name="image" [size]="13" />No thumbnail</div> }
                   </td>
-                  <td class="num small muted">{{ g.updatedAt | date: 'd MMM y' }}</td>
+                  <td class="num small muted" data-label="Edited">{{ g.updatedAt | date: 'd MMM y' }}</td>
                   <td class="go"><app-icon name="chevron-right" [size]="16" /></td>
                 </tr>
               }
