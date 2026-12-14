@@ -9,8 +9,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       <nav class="side" aria-label="Admin">
         <p class="label">Admin</p>
         <a routerLink="/admin" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="on">Overview</a>
-        <span class="soon">Guides <em>phase 3</em></span>
-        <span class="soon">Categories <em>phase 3</em></span>
+        <a routerLink="/admin/guides" routerLinkActive="on">Guides</a>
+        <a routerLink="/admin/categories" routerLinkActive="on">Categories</a>
         <span class="soon">Members <em>phase 7</em></span>
         <span class="soon">Payments <em>phase 7</em></span>
       </nav>

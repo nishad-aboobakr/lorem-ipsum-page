@@ -6,13 +6,15 @@ import { errorMessage } from '../core/api-error';
   selector: 'app-admin-overview',
   template: `
     <h1 class="page-title">Overview</h1>
-    <p class="sub">Members and sign-ups at a glance.</p>
+    <p class="sub">Members, sign-ups and guides at a glance.</p>
     @if (stats(); as s) {
       <div class="tiles">
         <div class="card"><span>Accounts</span><strong>{{ s.users }}</strong></div>
         <div class="card"><span>Members with access</span><strong>{{ s.activeMembers }}</strong></div>
         <div class="card"><span>New this week</span><strong>{{ s.newThisWeek }}</strong></div>
         <div class="card"><span>Admins</span><strong>{{ s.admins }}</strong></div>
+        <div class="card"><span>Guides</span><strong>{{ s.guides }}</strong></div>
+        <div class="card"><span>Published</span><strong>{{ s.published }}</strong></div>
       </div>
     } @else if (error()) {
       <p class="msg err">{{ error() }}</p>
