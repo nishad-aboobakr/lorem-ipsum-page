@@ -16,7 +16,10 @@ import { Icon, IconName } from '../../shared/icon';
     <section class="hero">
       <div class="container hero-in">
         <div class="copy">
-          <span class="pill"><app-icon name="sparkles" [size]="14" />AI-edited reels, explained step by step</span>
+          <div class="pills">
+            <span class="pill pill-brand"><app-icon name="film" [size]="14" />For video editors and creators</span>
+            <span class="pill"><app-icon name="sparkles" [size]="14" />AI-edited reels, explained step by step</span>
+          </div>
           <h1>See exactly how AI reels are made.</h1>
           <p class="lead">Every guide shows the finished reel, the exact prompts we used and each step to make it yourself. No guessing and nothing left out.</p>
           <div class="ctas">
@@ -136,6 +139,9 @@ import { Icon, IconName } from '../../shared/icon';
     @media (min-width:900px){.hero-in{grid-template-columns:1.05fr .95fr;padding-top:88px;padding-bottom:96px}}
     .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text-2);box-shadow:var(--sh-xs);margin-bottom:20px}
     .pill app-icon{color:var(--brand)}
+    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+    .pills .pill{margin-bottom:0}
+    .pill-brand{background:var(--brand-50);border-color:var(--brand-100);color:var(--brand-d)}
     h1{font-size:clamp(38px,6vw,60px);line-height:1.04;letter-spacing:-.045em;font-weight:800;margin-bottom:18px;max-width:600px}
     .lead{max-width:520px;margin-bottom:28px}
     .ctas{display:flex;gap:12px;flex-wrap:wrap}
