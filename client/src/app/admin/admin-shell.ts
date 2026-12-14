@@ -11,8 +11,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         <a routerLink="/admin" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="on">Overview</a>
         <a routerLink="/admin/guides" routerLinkActive="on">Guides</a>
         <a routerLink="/admin/categories" routerLinkActive="on">Categories</a>
-        <span class="soon">Members <em>phase 7</em></span>
-        <span class="soon">Payments <em>phase 7</em></span>
+        <a routerLink="/admin/members" routerLinkActive="on">Members</a>
+        <span class="soon">Payments <em>phase 6</em></span>
       </nav>
       <section class="main"><router-outlet /></section>
     </div>

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from '../core/config';
-import { Category, Guide, GuideInput, GuideListItem, GuideStatus } from './admin.models';
+import { Category, Guide, GuideInput, GuideListItem, GuideStatus, Member, MemberChanges } from './admin.models';
 
 export interface AdminStats {
   users: number;
@@ -20,7 +20,23 @@ export interface GuideQuery {
   page?: number;
 }
 
+export interface MemberQuery {
+  q?: string;
+  role?: 'admin' | 'member' | '';
+  status?: 'active' | 'blocked' | '';
+  access?: 'active' | 'none' | '';
+  page?: number;
+}
+
 const BASE = `${API_BASE}/api/admin`;
+
+function toParams(query: object): HttpParams {
+  let params = new HttpParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') params = params.set(key, String(value));
+  }
+  return params;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -75,5 +91,14 @@ export class AdminService {
 
   async deleteCategory(id: string): Promise<void> {
     await firstValueFrom(this.http.delete(`${BASE}/categories/${id}`));
+  }
+
+  // Members
+  members(query: MemberQuery = {}): Promise<{ members: Member[]; total: number }> {
+    return firstValueFrom(this.http.get<{ members: Member[]; total: number }>(`${BASE}/members`, { params: toParams(query) }));
+  }
+
+  async updateMember(id: string, changes: MemberChanges): Promise<Member> {
+    return (await firstValueFrom(this.http.patch<{ member: Member }>(`${BASE}/members/${id}`, changes))).member;
   }
 }

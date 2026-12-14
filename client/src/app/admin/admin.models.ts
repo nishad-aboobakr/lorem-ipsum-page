@@ -74,3 +74,23 @@ export interface GuideInput {
   prompts: GuidePrompt[];
   steps: GuideStep[];
 }
+
+export interface Member {
+  id: string;
+  name: string;
+  email: string;
+  role: 'member' | 'admin';
+  status: 'active' | 'blocked';
+  access: { active: boolean; plan: string | null; startsAt: string | null; endsAt: string | null };
+  lastLoginAt: string | null;
+  createdAt: string;
+  savedCount: number;
+  /** True when the email is in ADMIN_EMAILS on the server. */
+  listedAdmin: boolean;
+}
+
+export interface MemberChanges {
+  role?: 'member' | 'admin';
+  status?: 'active' | 'blocked';
+  access?: { plan?: string; endsAt: string } | null;
+}
