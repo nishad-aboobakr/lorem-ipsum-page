@@ -15,6 +15,12 @@ export const config = {
     apiKey: process.env.MAIL_API_KEY || "",
     from: process.env.MAIL_FROM || "",
   },
+  // Razorpay keys come from the Razorpay Dashboard and live only in Render's environment.
+  razorpay: {
+    keyId: (process.env.RAZORPAY_KEY_ID || "").trim(),
+    keySecret: (process.env.RAZORPAY_KEY_SECRET || "").trim(),
+    webhookSecret: (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim(),
+  },
 };
 
 export const isConfigured = () => Boolean(config.mongoUri && config.jwtSecret);
