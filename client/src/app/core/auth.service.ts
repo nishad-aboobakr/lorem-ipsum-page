@@ -53,6 +53,16 @@ export class AuthService {
     await firstValueFrom(this.http.post(`${API_BASE}/api/auth/forgot`, { email }));
   }
 
+  /** True while an emailed reset link can still be used. */
+  async checkResetToken(token: string): Promise<boolean> {
+    try {
+      await firstValueFrom(this.http.post(`${API_BASE}/api/auth/reset/check`, { token }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async resetPassword(token: string, password: string): Promise<User> {
     return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/reset`, { token, password })));
   }

@@ -21,6 +21,13 @@ import { Icon } from '../../shared/icon';
           <h1>This link isn't complete</h1>
           <p class="muted">Ask for a new reset link and use the newest email.</p>
           <button type="button" class="btn btn-primary btn-block btn-lg" (click)="askAgain()">Send a new link</button>
+        } @else if (checking()) {
+          <h1>Checking your link…</h1>
+          <p class="muted">This takes a moment.</p>
+        } @else if (expired()) {
+          <h1>This link no longer works</h1>
+          <p class="muted">Reset links work once and only for 30 minutes. Ask for a new one and use the newest email.</p>
+          <button type="button" class="btn btn-primary btn-block btn-lg" (click)="askAgain()">Send a new link</button>
         } @else {
           <h1>Set a new password</h1>
           <p class="muted">Choose a password with at least 8 characters.</p>
@@ -36,9 +43,6 @@ import { Icon } from '../../shared/icon';
             @if (error()) { <div class="alert alert-error mb" role="alert">{{ error() }}</div> }
             <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="busy()">{{ busy() ? 'Please wait…' : 'Save password' }}</button>
           </form>
-          @if (expired()) {
-            <button type="button" class="btn btn-secondary btn-block mt" (click)="askAgain()">Send a new link</button>
-          }
         }
       </div>
     </div>
@@ -66,11 +70,18 @@ export class ResetPassword implements OnInit {
   protected error = signal('');
   protected expired = signal(false);
   protected done = signal(false);
+  protected checking = signal(false);
 
   ngOnInit(): void {
     this.code = this.token() ?? '';
     // Take the token out of the address bar so it isn't kept in history or sent on as a referrer.
-    if (this.code) history.replaceState(history.state, '', '/reset-password');
+    if (!this.code) return;
+    history.replaceState(history.state, '', '/reset-password');
+    this.checking.set(true);
+    this.auth.checkResetToken(this.code).then((ok) => {
+      this.expired.set(!ok);
+      this.checking.set(false);
+    });
   }
 
   askAgain(): void {
@@ -87,8 +98,12 @@ export class ResetPassword implements OnInit {
       this.password = this.confirm = '';
       this.done.set(true);
     } catch (err) {
-      this.error.set(errorMessage(err));
-      this.expired.set(true);
+      const code = (err as { error?: { code?: string } })?.error?.code;
+      if (code === 'bad_token') {
+        this.expired.set(true);
+      } else {
+        this.error.set(errorMessage(err));
+      }
     } finally {
       this.busy.set(false);
     }
