@@ -32,8 +32,9 @@ import { errorMessage } from '../../core/api-error';
           <p class="muted">
             @if (user.role === 'admin') { You're an admin, so you can see every guide and manage the site. }
             @else if (user.access.active) { You can open every guide until {{ user.access.endsAt | date: 'd MMMM y' }}. }
-            @else { You can open the free guides. Membership is opening soon and will unlock the rest. }
+            @else { You can open the free guides. Membership unlocks the rest. }
           </p>
+          @if (user.role !== 'admin') { <a routerLink="/join" class="btn btn-sm mt" [class.btn-primary]="!user.access.active" [class.btn-secondary]="user.access.active">{{ user.access.active ? 'Add more time' : 'See membership plans' }}</a> }
           @if (user.role === 'admin') { <a routerLink="/admin" class="btn btn-secondary btn-sm mt"><app-icon name="grid" [size]="16" />Open admin dashboard</a> }
         </section>
 

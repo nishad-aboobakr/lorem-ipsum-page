@@ -1,5 +1,6 @@
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { AuthDialogService } from '../../core/auth-dialog.service';
 import { LibraryService } from '../../core/library.service';
@@ -69,15 +70,14 @@ import { Icon } from '../../shared/icon';
         </section>
       }
 
-      @if (!auth.user()?.access?.active) {
+      @if (!auth.user()?.access?.active && !auth.isAdmin()) {
         <section class="join">
           <div>
             <h2>Unlock every guide</h2>
-            <p>Members get the full library with every prompt and step, plus new guides as they're added. Membership is opening soon.</p>
+            <p>Members get the full library with every prompt and step, plus new guides as they're added.</p>
           </div>
           <div class="join-cta">
-            <button type="button" class="btn btn-primary btn-lg" (click)="join()">{{ auth.isSignedIn() ? 'Get membership' : 'Create free account' }}</button>
-            @if (note()) { <span class="small">{{ note() }}</span> }
+            <button type="button" class="btn btn-primary btn-lg" (click)="join()">See membership plans</button>
           </div>
         </section>
       }
@@ -110,6 +110,7 @@ export class Home implements OnInit {
   protected auth = inject(AuthService);
   private dialog = inject(AuthDialogService);
   private library = inject(LibraryService);
+  private router = inject(Router);
 
   protected samples = PLACEHOLDER_GUIDES;
   protected guides = signal<LibraryGuide[]>([]);
@@ -120,7 +121,6 @@ export class Home implements OnInit {
   protected q = signal('');
   protected loading = signal(true);
   protected error = signal('');
-  protected note = signal('');
   private timer: ReturnType<typeof setTimeout> | undefined;
   private ready = false;
 
@@ -180,7 +180,6 @@ export class Home implements OnInit {
   }
 
   join(): void {
-    if (!this.auth.isSignedIn()) this.dialog.open('signup');
-    else this.note.set("Membership isn't open yet. We'll let you know as soon as it is.");
+    this.router.navigateByUrl('/join');
   }
 }

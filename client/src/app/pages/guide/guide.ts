@@ -80,7 +80,7 @@ import { Icon } from '../../shared/icon';
                     <button type="button" class="btn btn-secondary" (click)="dialog.open('signin')">Sign in</button>
                   </div>
                 } @else {
-                  <p class="small muted">Membership is opening soon. You'll be able to join right here.</p>
+                  <a routerLink="/join" class="btn btn-primary">See membership plans</a>
                 }
               </section>
             } @else {

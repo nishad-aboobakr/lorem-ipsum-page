@@ -28,6 +28,11 @@ export const routes: Routes = [
     title: 'Your account · copycat.video',
   },
   {
+    path: 'join',
+    loadComponent: () => import('./pages/join/join').then((m) => m.Join),
+    title: 'Join · copycat.video',
+  },
+  {
     path: 'reset-password',
     loadComponent: () => import('./pages/reset/reset').then((m) => m.ResetPassword),
     title: 'Set a new password · copycat.video',

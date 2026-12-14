@@ -57,6 +57,18 @@ export class AuthService {
     return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/reset`, { token, password })));
   }
 
+  /** Reloads the signed-in user, for example after a payment. */
+  async refresh(): Promise<User | null> {
+    this.loaded = this.fetchMe();
+    return this.loaded;
+  }
+
+  /** Uses a user object the API just returned. */
+  setUser(user: User): void {
+    this._user.set(user);
+    this.loaded = Promise.resolve(user);
+  }
+
   signOut(): void {
     this.clear();
   }

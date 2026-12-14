@@ -207,7 +207,7 @@ export class Landing implements OnInit {
   protected faq = [
     { q: 'Do I need an account to look around?', a: 'No. You can browse the library and open free guides without signing up.' },
     { q: 'What do members get?', a: 'Every guide in the library, with all its prompts and steps, plus new guides as we add them.' },
-    { q: 'How much does membership cost?', a: "We'll share the price when membership opens. Create a free account now and you can join from the same place." },
+    { q: 'How much does membership cost?', a: "You'll find the current plans and prices on the Join page. It's a one-time payment that doesn't renew by itself." },
     { q: 'Can I save guides for later?', a: "Yes. Once you're signed in, tap Save on any guide and find it under Saved." },
   ];
 

@@ -95,3 +95,55 @@ export interface MemberChanges {
   status?: 'active' | 'blocked';
   access?: { plan?: string; endsAt: string } | null;
 }
+
+export interface AdminPlan {
+  id: string;
+  name: string;
+  description: string;
+  /** Price in paise. */
+  amount: number;
+  currency: string;
+  durationDays: number;
+  active: boolean;
+  order: number;
+  createdAt: string;
+}
+
+export interface PlanInput {
+  name: string;
+  description: string;
+  amount: number;
+  durationDays: number;
+  active: boolean;
+}
+
+export interface GatewayStatus {
+  ready: boolean;
+  webhook: boolean;
+  mode: 'live' | 'test' | null;
+}
+
+export type PaymentStatus = 'created' | 'paid' | 'failed';
+
+export interface AdminPayment {
+  id: string;
+  user: { id: string; name: string; email: string } | null;
+  planName: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  method: string | null;
+  error: string | null;
+  orderId: string;
+  paymentId: string | null;
+  confirmedBy: 'checkout' | 'redirect' | 'webhook' | null;
+  paidAt: string | null;
+  accessEndsAt: string | null;
+  createdAt: string;
+}
+
+export interface PaymentTotals {
+  currency: string;
+  amount: number;
+  count: number;
+}

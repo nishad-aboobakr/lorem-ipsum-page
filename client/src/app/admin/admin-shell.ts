@@ -32,7 +32,6 @@ import { Logo } from '../shared/logo';
               <app-icon [name]="n.icon" />{{ n.label }}
             </a>
           }
-          <span class="soon"><app-icon name="card" />Payments<em>Soon</em></span>
         </nav>
 
         <div class="quick">
@@ -102,6 +101,8 @@ export class AdminShell {
     { link: '/admin/guides', label: 'Guides', icon: 'film', exact: false },
     { link: '/admin/categories', label: 'Categories', icon: 'folder', exact: false },
     { link: '/admin/members', label: 'Members', icon: 'users', exact: false },
+    { link: '/admin/plans', label: 'Plans', icon: 'sparkles', exact: false },
+    { link: '/admin/payments', label: 'Payments', icon: 'card', exact: false },
   ];
 
   constructor() {

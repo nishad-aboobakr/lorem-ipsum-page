@@ -2,7 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from '../core/config';
-import { Category, Guide, GuideInput, GuideListItem, GuideStatus, Member, MemberChanges } from './admin.models';
+import {
+  AdminPayment, AdminPlan, Category, GatewayStatus, Guide, GuideInput, GuideListItem, GuideStatus, Member, MemberChanges,
+  PaymentStatus, PaymentTotals, PlanInput,
+} from './admin.models';
 
 export interface AdminStats {
   users: number;
@@ -25,6 +28,12 @@ export interface MemberQuery {
   role?: 'admin' | 'member' | '';
   status?: 'active' | 'blocked' | '';
   access?: 'active' | 'none' | '';
+  page?: number;
+}
+
+export interface PaymentQuery {
+  status?: PaymentStatus | '';
+  q?: string;
   page?: number;
 }
 
@@ -105,5 +114,27 @@ export class AdminService {
 
   async updateMember(id: string, changes: MemberChanges): Promise<Member> {
     return (await firstValueFrom(this.http.patch<{ member: Member }>(`${BASE}/members/${id}`, changes))).member;
+  }
+
+  plans(): Promise<{ plans: AdminPlan[]; gateway: GatewayStatus }> {
+    return firstValueFrom(this.http.get<{ plans: AdminPlan[]; gateway: GatewayStatus }>(`${BASE}/plans`));
+  }
+
+  async createPlan(input: PlanInput): Promise<AdminPlan> {
+    return (await firstValueFrom(this.http.post<{ plan: AdminPlan }>(`${BASE}/plans`, input))).plan;
+  }
+
+  async updatePlan(id: string, changes: Partial<PlanInput>): Promise<AdminPlan> {
+    return (await firstValueFrom(this.http.patch<{ plan: AdminPlan }>(`${BASE}/plans/${id}`, changes))).plan;
+  }
+
+  async deletePlan(id: string): Promise<void> {
+    await firstValueFrom(this.http.delete(`${BASE}/plans/${id}`));
+  }
+
+  payments(query: PaymentQuery = {}): Promise<{ payments: AdminPayment[]; total: number; paid: PaymentTotals[] }> {
+    return firstValueFrom(
+      this.http.get<{ payments: AdminPayment[]; total: number; paid: PaymentTotals[] }>(`${BASE}/payments`, { params: toParams(query) }),
+    );
   }
 }
