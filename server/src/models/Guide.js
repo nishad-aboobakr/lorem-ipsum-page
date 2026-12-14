@@ -93,4 +93,34 @@ guideSchema.methods.toListItem = function toListItem() {
   };
 };
 
+/** A guide as the member side sees it. Locked guides leave out the video, prompts and steps. */
+guideSchema.methods.toMember = function toMember(user, { full = false } = {}) {
+  const cat = this.category;
+  const locked = this.access === "members" && !user?.hasActiveAccess();
+  const out = {
+    id: this._id.toString(),
+    slug: this.slug,
+    title: this.title,
+    summary: this.summary,
+    category: cat && cat._id ? { name: cat.name, slug: cat.slug } : null,
+    tools: this.tools,
+    access: this.access,
+    locked,
+    posterUrl: this.media?.posterUrl || "",
+    publishedAt: this.publishedAt,
+    promptCount: this.prompts.length,
+    stepCount: this.steps.length,
+  };
+  if (user) out.saved = (user.savedGuides || []).some((id) => id.equals(this._id));
+  if (full) {
+    out.tags = this.tags;
+    if (!locked) {
+      out.media = { videoUrl: this.media?.videoUrl || "", beforeUrl: this.media?.beforeUrl || "" };
+      out.prompts = this.prompts.map((p) => ({ id: p._id.toString(), label: p.label, tool: p.tool, text: p.text }));
+      out.steps = this.steps.map((s) => ({ id: s._id.toString(), title: s.title, body: s.body, tool: s.tool }));
+    }
+  }
+  return out;
+};
+
 export const Guide = mongoose.models.Guide || mongoose.model("Guide", guideSchema);

@@ -4,6 +4,8 @@ import { config, isConfigured } from "./config.js";
 import { dbReady } from "./db.js";
 import authRoutes from "./routes/auth.js";
 import adminRoutes from "./routes/admin.js";
+import guideRoutes from "./routes/guides.js";
+import meRoutes from "./routes/me.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
 
 export function createApp() {
@@ -24,6 +26,8 @@ export function createApp() {
 
   app.use("/api/auth", authRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/me", meRoutes);
+  app.use("/api", guideRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

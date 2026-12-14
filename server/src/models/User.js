@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema({
   status: { type: String, enum: ["active", "blocked"], default: "active", index: true },
   access: { type: accessSchema, default: () => ({}) },
   lastLoginAt: { type: Date, default: null },
+  savedGuides: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Guide" }], default: [] },
 }, { timestamps: true });
 
 userSchema.methods.hasActiveAccess = function () {

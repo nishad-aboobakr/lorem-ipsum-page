@@ -7,7 +7,7 @@ Express + MongoDB (Atlas) API for copycat.in. Plan and architecture: see the "co
 - `src/config.js` – reads environment variables
 - `src/app.js` – Express app, CORS, routes, error handler
 - `src/middleware/` – auth (requireAuth, requireAdmin, optionalAuth), rate limit, errors
-- `src/routes/` – `auth`, `admin`, `adminGuides`, `adminCategories`
+- `src/routes/` – `auth`, `admin`, `adminGuides`, `adminCategories`, `guides` (public library), `me` (saved guides)
 - `src/models/` – `User`, `Guide`, `Category`
 - `src/lib/text.js` – slugs and input checks
 
@@ -23,6 +23,10 @@ Express + MongoDB (Atlas) API for copycat.in. Plan and architecture: see the "co
 - `POST /api/auth/signin` `{ email, password }`
 - `GET /api/auth/me` (Bearer token)
 - `POST /api/auth/password` `{ currentPassword, newPassword }` (Bearer token)
+- `GET /api/categories` – categories that have published guides
+- `GET /api/guides` – published guides; takes `category` (slug), `q`, `access=free`, `page`, `limit`
+- `GET /api/guides/:slug` – one guide; a members-only guide leaves out its video, prompts and steps unless the reader has access
+- `GET /api/me/saved`, `PUT|DELETE /api/me/saved/:guideId` (Bearer token)
 - `GET /api/admin/stats` (admin)
 - `GET|POST /api/admin/guides`, `GET|PATCH|DELETE /api/admin/guides/:id` (admin; list takes `status`, `category`, `q`, `page`, `limit`)
 - `POST /api/admin/guides/:id/publish`, `POST /api/admin/guides/:id/unpublish` (admin; publishing needs a title, the final video and one step)
