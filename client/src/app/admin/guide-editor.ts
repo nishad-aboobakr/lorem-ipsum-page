@@ -16,9 +16,15 @@ function emptyDraft(): GuideInput {
     tags: [],
     tools: [],
     access: 'members',
-    media: { posterUrl: '', beforeUrl: '' },
+    media: { posterUrl: '', beforeUrl: '', reelUrl: '' },
     prompts: [],
     steps: [],
+    needs: [],
+    stills: [],
+    stats: [],
+    beats: [],
+    takeaways: [],
+    downloads: [],
   };
 }
 
@@ -31,9 +37,15 @@ function toDraft(g: Guide): GuideInput {
     tags: [...g.tags],
     tools: [...g.tools],
     access: g.access,
-    media: { posterUrl: g.media.posterUrl, beforeUrl: g.media.beforeUrl },
+    media: { posterUrl: g.media.posterUrl, beforeUrl: g.media.beforeUrl, reelUrl: g.media.reelUrl ?? '' },
     prompts: g.prompts.map((p) => ({ ...p })),
     steps: g.steps.map((s) => ({ ...s })),
+    needs: (g.needs ?? []).map((x) => ({ ...x })),
+    stills: (g.stills ?? []).map((x) => ({ ...x })),
+    stats: (g.stats ?? []).map((x) => ({ ...x })),
+    beats: (g.beats ?? []).map((x) => ({ ...x })),
+    takeaways: (g.takeaways ?? []).map((x) => ({ ...x })),
+    downloads: (g.downloads ?? []).map((x) => ({ ...x })),
   };
 }
 
@@ -110,6 +122,97 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
                 </div>
               </section>
 
+
+              <section class="card">
+                <div class="card-head">
+                  <div><h2>Before you start <span class="count">{{ draft.needs.length }}</span> <span class="opt">Optional</span></h2><p class="small muted">What members need ready before they begin. Everyone can see this.</p></div>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addNeed()"><app-icon name="plus" [size]="14" />Add item</button>
+                </div>
+                @for (n of draft.needs; track $index; let i = $index; let first = $first; let last = $last) {
+                  <div class="item">
+                    <div class="item-head">
+                      <span class="num">{{ i + 1 }}</span><strong>Item {{ i + 1 }}</strong>
+                      <span class="tools">
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="first" (click)="move(draft.needs, i, -1)" aria-label="Move up"><app-icon name="arrow-up" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="last" (click)="move(draft.needs, i, 1)" aria-label="Move down"><app-icon name="arrow-down" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm del" (click)="removeAt(draft.needs, i)" aria-label="Remove"><app-icon name="trash" [size]="15" /></button>
+                      </span>
+                    </div>
+                    <div class="field"><label [for]="'nt' + i">What they need</label><input [id]="'nt' + i" [name]="'nt' + i" [(ngModel)]="n.title" maxlength="120" placeholder="e.g. A 30 second talking clip" /></div>
+                    <div class="field last"><label [for]="'nb' + i">Details</label><textarea [id]="'nb' + i" [name]="'nb' + i" rows="2" [(ngModel)]="n.body" maxlength="1000" placeholder="Optional. Why it matters or where to get it"></textarea></div>
+                  </div>
+                } @empty {
+                  <button type="button" class="add-empty" (click)="addNeed()"><app-icon name="plus" />Add what they need before starting</button>
+                }
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <div><h2>Numbers <span class="count">{{ draft.stats.length }}</span> <span class="opt">Optional</span></h2><p class="small muted">Shown big at the top of the page, like 32s length or 14 cuts. Up to 6. Everyone can see these.</p></div>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addStat()"><app-icon name="plus" [size]="14" />Add number</button>
+                </div>
+                <div class="stat-rows">
+                  @for (x of draft.stats; track $index; let i = $index) {
+                    <div class="stat-row">
+                      <input [name]="'xv' + i" [(ngModel)]="x.value" maxlength="20" placeholder="e.g. 32s" aria-label="Value" />
+                      <input [name]="'xl' + i" [(ngModel)]="x.label" maxlength="60" placeholder="e.g. Length" aria-label="Label" />
+                      <button type="button" class="btn btn-plain btn-icon btn-sm del" (click)="removeAt(draft.stats, i)" aria-label="Remove"><app-icon name="trash" [size]="15" /></button>
+                    </div>
+                  } @empty {
+                    <button type="button" class="add-empty" (click)="addStat()"><app-icon name="plus" />Add a number, like length or cut count</button>
+                  }
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <div><h2>The breakdown <span class="opt">Optional</span></h2><p class="small muted">Key frames from the reel and a second-by-second timeline. Members only.</p></div>
+                </div>
+                <h3 class="mini">Key frames</h3>
+                @for (st of draft.stills; track $index; let i = $index; let first = $first; let last = $last) {
+                  <div class="item">
+                    <div class="item-head">
+                      <span class="num">{{ i + 1 }}</span><strong>Frame {{ i + 1 }}</strong>
+                      <span class="tools">
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="first" (click)="move(draft.stills, i, -1)" aria-label="Move up"><app-icon name="arrow-up" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="last" (click)="move(draft.stills, i, 1)" aria-label="Move down"><app-icon name="arrow-down" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm del" (click)="removeAt(draft.stills, i)" aria-label="Remove"><app-icon name="trash" [size]="15" /></button>
+                      </span>
+                    </div>
+                    <app-image-picker label="Frame picture" hint="A still from the reel. Needed for this frame." [(value)]="st.imageUrl" (valueChange)="touch()" />
+                    <div class="two">
+                      <div class="field"><label [for]="'kt' + i">Title</label><input [id]="'kt' + i" [name]="'kt' + i" [(ngModel)]="st.title" maxlength="120" placeholder="e.g. The hook" /></div>
+                      <div class="field"><label [for]="'kc' + i">Caption</label><input [id]="'kc' + i" [name]="'kc' + i" [(ngModel)]="st.caption" maxlength="300" placeholder="e.g. Big text over a fast zoom" /></div>
+                    </div>
+                  </div>
+                } @empty {
+                  <button type="button" class="add-empty" (click)="addStill()"><app-icon name="plus" />Add a key frame</button>
+                }
+                @if (draft.stills.length) { <button type="button" class="btn btn-plain btn-sm more" (click)="addStill()"><app-icon name="plus" [size]="14" />Add frame</button> }
+
+                <h3 class="mini">Timeline</h3>
+                @for (b of draft.beats; track $index; let i = $index; let first = $first; let last = $last) {
+                  <div class="item">
+                    <div class="item-head">
+                      <span class="num">{{ i + 1 }}</span><strong>Moment {{ i + 1 }}</strong>
+                      <span class="tools">
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="first" (click)="move(draft.beats, i, -1)" aria-label="Move up"><app-icon name="arrow-up" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="last" (click)="move(draft.beats, i, 1)" aria-label="Move down"><app-icon name="arrow-down" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm del" (click)="removeAt(draft.beats, i)" aria-label="Remove"><app-icon name="trash" [size]="15" /></button>
+                      </span>
+                    </div>
+                    <div class="three">
+                      <div class="field"><label [for]="'bs' + i">From</label><input [id]="'bs' + i" [name]="'bs' + i" [(ngModel)]="b.start" maxlength="10" placeholder="0:00" /></div>
+                      <div class="field"><label [for]="'be' + i">To</label><input [id]="'be' + i" [name]="'be' + i" [(ngModel)]="b.end" maxlength="10" placeholder="0:02" /></div>
+                      <div class="field"><label [for]="'bt' + i">What happens</label><input [id]="'bt' + i" [name]="'bt' + i" [(ngModel)]="b.title" maxlength="120" placeholder="e.g. Hook line" /></div>
+                    </div>
+                    <div class="field last"><label [for]="'bb' + i">Details</label><input [id]="'bb' + i" [name]="'bb' + i" [(ngModel)]="b.body" maxlength="600" placeholder="Optional. What's on screen" /></div>
+                  </div>
+                } @empty {
+                  <button type="button" class="add-empty" (click)="addBeat()"><app-icon name="plus" />Add a moment</button>
+                }
+                @if (draft.beats.length) { <button type="button" class="btn btn-plain btn-sm more" (click)="addBeat()"><app-icon name="plus" [size]="14" />Add moment</button> }
+              </section>
               <section class="card">
                 <div class="card-head">
                   <div><h2>Prompts <span class="count">{{ draft.prompts.length }}</span></h2><p class="small muted">The exact prompts, so members can copy them.</p></div>
@@ -159,6 +262,56 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
                   </div>
                 } @empty {
                   <button type="button" class="add-empty" (click)="addStep()"><app-icon name="plus" />Add the first step</button>
+                }
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <div><h2>Why it works <span class="count">{{ draft.takeaways.length }}</span> <span class="opt">Optional</span></h2><p class="small muted">The ideas that make the reel work. Members only.</p></div>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addTakeaway()"><app-icon name="plus" [size]="14" />Add point</button>
+                </div>
+                @for (n of draft.takeaways; track $index; let i = $index; let first = $first; let last = $last) {
+                  <div class="item">
+                    <div class="item-head">
+                      <span class="num">{{ i + 1 }}</span><strong>Item {{ i + 1 }}</strong>
+                      <span class="tools">
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="first" (click)="move(draft.takeaways, i, -1)" aria-label="Move up"><app-icon name="arrow-up" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="last" (click)="move(draft.takeaways, i, 1)" aria-label="Move down"><app-icon name="arrow-down" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm del" (click)="removeAt(draft.takeaways, i)" aria-label="Remove"><app-icon name="trash" [size]="15" /></button>
+                      </span>
+                    </div>
+                    <div class="field"><label [for]="'wt' + i">Point</label><input [id]="'wt' + i" [name]="'wt' + i" [(ngModel)]="n.title" maxlength="120" placeholder="e.g. The first second does the work" /></div>
+                    <div class="field last"><label [for]="'wb' + i">Details</label><textarea [id]="'wb' + i" [name]="'wb' + i" rows="2" [(ngModel)]="n.body" maxlength="1000" placeholder="Optional. Explain it in a line or two"></textarea></div>
+                  </div>
+                } @empty {
+                  <button type="button" class="add-empty" (click)="addTakeaway()"><app-icon name="plus" />Add a reason it works</button>
+                }
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <div><h2>Downloads <span class="count">{{ draft.downloads.length }}</span> <span class="opt">Optional</span></h2><p class="small muted">Links to files kept elsewhere, like Google Drive. Members only.</p></div>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addDownload()"><app-icon name="plus" [size]="14" />Add file</button>
+                </div>
+                @for (f of draft.downloads; track $index; let i = $index; let first = $first; let last = $last) {
+                  <div class="item">
+                    <div class="item-head">
+                      <span class="num">{{ i + 1 }}</span><strong>File {{ i + 1 }}</strong>
+                      <span class="tools">
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="first" (click)="move(draft.downloads, i, -1)" aria-label="Move up"><app-icon name="arrow-up" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm" [disabled]="last" (click)="move(draft.downloads, i, 1)" aria-label="Move down"><app-icon name="arrow-down" [size]="15" /></button>
+                        <button type="button" class="btn btn-plain btn-icon btn-sm del" (click)="removeAt(draft.downloads, i)" aria-label="Remove"><app-icon name="trash" [size]="15" /></button>
+                      </span>
+                    </div>
+                    <div class="two">
+                      <div class="field"><label [for]="'fn' + i">Name</label><input [id]="'fn' + i" [name]="'fn' + i" [(ngModel)]="f.name" maxlength="120" placeholder="e.g. reference.mp4" /></div>
+                      <div class="field"><label [for]="'fs' + i">Size</label><input [id]="'fs' + i" [name]="'fs' + i" [(ngModel)]="f.size" maxlength="20" placeholder="Optional. e.g. 12 MB" /></div>
+                    </div>
+                    <div class="field"><label [for]="'fu' + i">Link</label><input [id]="'fu' + i" [name]="'fu' + i" type="url" [(ngModel)]="f.url" maxlength="2000" placeholder="https://drive.google.com/..." /></div>
+                    <div class="field last"><label [for]="'fd' + i">Description</label><input [id]="'fd' + i" [name]="'fd' + i" [(ngModel)]="f.description" maxlength="300" placeholder="Optional. e.g. The clip used as the reference" /></div>
+                  </div>
+                } @empty {
+                  <button type="button" class="add-empty" (click)="addDownload()"><app-icon name="plus" />Add a file link</button>
                 }
               </section>
             </form>
@@ -218,6 +371,11 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
             <div class="card-head"><h2>Pictures</h2></div>
             <app-image-picker label="Thumbnail" hint="A frame from the final video. Needed to publish." [(value)]="draft.media.posterUrl" (valueChange)="touch()" />
             <app-image-picker label="Before picture" hint="Optional. A frame from the starting clip." [(value)]="draft.media.beforeUrl" (valueChange)="touch()" />
+            <div class="field last reel" (input)="touch()">
+              <label for="reel">Link to the reel</label>
+              <input id="reel" name="reel" type="url" [(ngModel)]="draft.media.reelUrl" maxlength="2000" placeholder="https://www.instagram.com/reel/..." />
+              <span class="hint">Optional. Adds a Watch the reel button.</span>
+            </div>
           </section>
 
           @if (!isNew()) {
@@ -240,6 +398,18 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
     .main form,.rail{display:flex;flex-direction:column;gap:20px}
     h2{font-size:16px;font-weight:600}
     .count{display:inline-flex;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--hover);font-size:12px;color:var(--text-2);align-items:center;justify-content:center;margin-left:6px;vertical-align:middle}
+    .opt{font-size:11px;font-weight:600;color:var(--text-3);background:var(--hover);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+    .mini{font-size:14px;font-weight:600;color:var(--text-2);margin:18px 0 0}
+    .mini:first-of-type{margin-top:4px}
+    .more{margin-top:8px}
+    .three{display:grid;gap:0 12px;grid-template-columns:1fr 1fr}
+    @media (min-width:640px){.three{grid-template-columns:90px 90px 1fr}}
+    .three .field:last-child{grid-column:1/-1}
+    @media (min-width:640px){.three .field:last-child{grid-column:auto}}
+    .stat-rows{display:flex;flex-direction:column;gap:8px}
+    .stat-row{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center}
+    .stat-row input{min-height:38px;border:1px solid var(--line-2);border-radius:var(--r);padding:7px 10px;font:inherit;font-size:14px}
+    .reel{margin-top:8px}
     .two{display:grid;gap:0 16px}
     @media (min-width:640px){.two{grid-template-columns:1fr 1fr}}
     .item{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin-top:12px;background:var(--soft)}
@@ -342,6 +512,38 @@ export class GuideEditor implements OnInit {
     this.touch();
   }
 
+  addNeed(): void {
+    this.draft.needs.push({ title: '', body: '' });
+    this.touch();
+  }
+
+  addStill(): void {
+    this.draft.stills.push({ imageUrl: '', title: '', caption: '' });
+    this.touch();
+  }
+
+  addStat(): void {
+    if (this.draft.stats.length >= 6) return;
+    this.draft.stats.push({ value: '', label: '' });
+    this.touch();
+  }
+
+  addBeat(): void {
+    const prev = this.draft.beats.at(-1);
+    this.draft.beats.push({ start: prev?.end ?? '', end: '', title: '', body: '' });
+    this.touch();
+  }
+
+  addTakeaway(): void {
+    this.draft.takeaways.push({ title: '', body: '' });
+    this.touch();
+  }
+
+  addDownload(): void {
+    this.draft.downloads.push({ name: '', description: '', size: '', url: '' });
+    this.touch();
+  }
+
   move<T>(list: T[], index: number, delta: number): void {
     const [item] = list.splice(index, 1);
     list.splice(index + delta, 0, item);
@@ -365,6 +567,12 @@ export class GuideEditor implements OnInit {
       // Drop rows left completely empty rather than failing the save.
       prompts: d.prompts.filter((p) => p.text.trim() || p.label.trim()),
       steps: d.steps.filter((s) => s.title.trim() || s.body.trim()),
+      needs: d.needs.filter((n) => n.title.trim() || n.body.trim()),
+      stills: d.stills.filter((x) => x.imageUrl || x.title.trim() || x.caption.trim()),
+      stats: d.stats.filter((x) => x.value.trim() || x.label.trim()),
+      beats: d.beats.filter((x) => x.title.trim() || x.body.trim() || x.start.trim() || x.end.trim()),
+      takeaways: d.takeaways.filter((n) => n.title.trim() || n.body.trim()),
+      downloads: d.downloads.filter((x) => x.name.trim() || x.url.trim()),
     };
   }
 

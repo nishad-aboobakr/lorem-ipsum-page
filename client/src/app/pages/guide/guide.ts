@@ -9,10 +9,11 @@ import { LibraryGuide } from '../../core/models';
 import { errorMessage } from '../../core/api-error';
 import { mediaUrl } from '../../core/config';
 import { Icon } from '../../shared/icon';
+import { GuideSections } from '../../shared/guide-sections';
 
 @Component({
   selector: 'app-guide',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, GuideSections],
   template: `
     <div class="container page">
       <nav class="crumbs" aria-label="Breadcrumb">
@@ -30,99 +31,92 @@ import { Icon } from '../../shared/icon';
       } @else if (error()) {
         <div class="alert alert-error" role="alert"><app-icon name="alert" />{{ error() }}</div>
       } @else if (guide(); as g) {
-        <div class="layout">
-          <aside class="media">
-            @if (g.posterUrl || g.media?.beforeUrl) {
+        <header class="hero">
+          <div class="media">
+            <div class="poster-wrap">
+              @if (g.posterUrl || g.media?.beforeUrl) {
+                <img [src]="media(showBefore() && g.media?.beforeUrl ? g.media!.beforeUrl : g.posterUrl || g.media!.beforeUrl)" [alt]="showBefore() ? 'Before' : 'Finished reel'" class="poster" />
+              } @else {
+                <div class="poster ph"><app-icon name="image" [size]="32" /></div>
+              }
               @if (g.media?.beforeUrl && g.posterUrl && !g.locked) {
-                <div class="seg view" role="tablist">
-                  <button type="button" [class.on]="!showBefore()" (click)="showBefore.set(false)">Final</button>
-                  <button type="button" [class.on]="showBefore()" (click)="showBefore.set(true)">Before</button>
+                <div class="flip" role="tablist" aria-label="Show">
+                  <button type="button" role="tab" [class.on]="showBefore()" (click)="showBefore.set(true)">Before</button>
+                  <button type="button" role="tab" [class.on]="!showBefore()" (click)="showBefore.set(false)">After</button>
                 </div>
               }
-              <img [src]="media(showBefore() && g.media?.beforeUrl ? g.media!.beforeUrl : g.posterUrl || g.media!.beforeUrl)" [alt]="showBefore() ? 'Before' : 'Finished reel'" class="poster" />
-            } @else {
-              <div class="poster ph"><app-icon name="image" [size]="32" /></div>
+            </div>
+            @if (g.reelUrl) {
+              <a class="btn btn-secondary btn-block watch" [href]="g.reelUrl" target="_blank" rel="noopener noreferrer"><app-icon name="play" [size]="16" />Watch the reel</a>
             }
-          </aside>
+          </div>
 
-          <article class="content">
+          <div class="intro">
             <div class="meta">
+              @if (g.access === 'free') { <span class="badge badge-ok">Free guide</span> } @else { <span class="badge badge-brand">Members</span> }
               @if (g.category) { <span class="badge plain">{{ g.category.name }}</span> }
-              @if (g.access === 'free') { <span class="badge badge-ok">Free</span> } @else { <span class="badge badge-brand">Members</span> }
             </div>
             <h1>{{ g.title }}</h1>
             @if (g.summary) { <p class="lead">{{ g.summary }}</p> }
 
-            <div class="facts">
-              <span><app-icon name="sparkles" [size]="16" />{{ g.promptCount }} {{ g.promptCount === 1 ? 'prompt' : 'prompts' }}</span>
-              <span><app-icon name="film" [size]="16" />{{ g.stepCount }} {{ g.stepCount === 1 ? 'step' : 'steps' }}</span>
-              @if (g.tools.length) { <span><app-icon name="settings" [size]="16" />{{ g.tools.join(', ') }}</span> }
+            @if (g.tools.length) {
+              <div class="tools"><span class="t-label">Made with</span>@for (t of g.tools; track t) { <span class="chip">{{ t }}</span> }</div>
+            }
+
+            <div class="stats">
+              @for (st of stats(g); track $index) {
+                <div class="stat"><strong>{{ st.value }}</strong><span>{{ st.label }}</span></div>
+              }
             </div>
 
             <div class="actions">
+              @if (g.locked) {
+                @if (auth.isSignedIn()) {
+                  <a routerLink="/join" class="btn btn-primary">Unlock this guide</a>
+                } @else {
+                  <button type="button" class="btn btn-primary" (click)="dialog.open('signup', '/join')">Unlock this guide</button>
+                }
+              } @else {
+                <a href="#guide-body" class="btn btn-primary" (click)="start($event)">Start the guide<app-icon name="arrow-down" [size]="16" /></a>
+              }
               @if (auth.isSignedIn()) {
                 <button type="button" class="btn" [class.btn-dark]="g.saved" [class.btn-secondary]="!g.saved" [disabled]="saving()" (click)="toggleSave(g)">
-                  <app-icon name="bookmark" [size]="16" />{{ g.saved ? 'Saved' : 'Save guide' }}
+                  <app-icon name="bookmark" [size]="16" />{{ g.saved ? 'Saved' : 'Save' }}
                 </button>
               } @else {
-                <button type="button" class="btn btn-secondary" (click)="dialog.open('signin')"><app-icon name="bookmark" [size]="16" />Sign in to save</button>
+                <button type="button" class="btn btn-secondary" (click)="dialog.open('signin')"><app-icon name="bookmark" [size]="16" />Save</button>
               }
+              <button type="button" class="btn btn-secondary" (click)="share(g)"><app-icon [name]="shared() ? 'check' : 'link'" [size]="16" />{{ shared() ? 'Link copied' : 'Share' }}</button>
             </div>
+          </div>
+        </header>
 
-            @if (g.locked) {
-              <section class="card locked">
-                <span class="lock-ic"><app-icon name="lock" [size]="22" /></span>
-                <h2>This guide is for members</h2>
-                <p>Members get {{ what(g) }} to make this reel yourself.</p>
-                @if (!auth.isSignedIn()) {
-                  <div class="row center">
-                    <button type="button" class="btn btn-primary" (click)="dialog.open('signup')">Create free account</button>
-                    <button type="button" class="btn btn-secondary" (click)="dialog.open('signin')">Sign in</button>
-                  </div>
+        <div class="body" id="guide-body">
+          <app-guide-sections [data]="g" [nav]="!g.locked" />
+
+          @if (g.locked) {
+            <section class="locked">
+              <div class="l-text">
+                <span class="lock-ic"><app-icon name="lock" [size]="20" /></span>
+                <h2>Get the full breakdown</h2>
+                <p>Members open every guide, with the exact prompts to copy and each step in order.</p>
+                @if (auth.isSignedIn()) {
+                  <a routerLink="/join" class="btn btn-primary btn-lg">See membership plans</a>
                 } @else {
-                  <a routerLink="/join" class="btn btn-primary">See membership plans</a>
+                  <div class="row">
+                    <button type="button" class="btn btn-primary btn-lg" (click)="dialog.open('signup', '/join')">Create account and join</button>
+                    <button type="button" class="btn btn-secondary btn-lg" (click)="dialog.open('signin')">Sign in</button>
+                  </div>
                 }
-              </section>
-            } @else {
-              @if (g.prompts?.length) {
-                <section class="sec">
-                  <h2>Prompts</h2>
-                  @for (p of g.prompts; track p.id) {
-                    <div class="prompt">
-                      <div class="p-head">
-                        <strong>{{ p.label || 'Prompt ' + ($index + 1) }}</strong>
-                        @if (p.tool) { <span class="badge plain">{{ p.tool }}</span> }
-                        <button type="button" class="btn btn-sm" [class.btn-dark]="copied() === p.id" [class.btn-secondary]="copied() !== p.id" (click)="copy(p.id, p.text)">
-                          <app-icon [name]="copied() === p.id ? 'check' : 'copy'" [size]="14" />{{ copied() === p.id ? 'Copied' : 'Copy' }}
-                        </button>
-                      </div>
-                      <pre>{{ p.text }}</pre>
-                    </div>
-                  }
-                </section>
-              }
-
-              @if (g.steps?.length) {
-                <section class="sec">
-                  <h2>Steps</h2>
-                  <ol class="steps">
-                    @for (s of g.steps; track s.id; let i = $index) {
-                      <li>
-                        <span class="n">{{ i + 1 }}</span>
-                        <div>
-                          <div class="s-head"><strong>{{ s.title }}</strong>@if (s.tool) { <span class="badge plain">{{ s.tool }}</span> }</div>
-                          @if (s.body) { <p>{{ s.body }}</p> }
-                        </div>
-                      </li>
-                    }
-                  </ol>
-                </section>
-              }
-            }
-          </article>
+              </div>
+              <ul class="inside">
+                @for (item of inside(g); track item) { <li><app-icon name="check" [size]="16" />{{ item }}</li> }
+              </ul>
+            </section>
+          }
         </div>
       } @else {
-        <div class="layout">
+        <div class="hero">
           <div class="skel poster"></div>
           <div class="stack"><div class="skel" style="height:40px;width:70%"></div><div class="skel" style="height:18px"></div><div class="skel" style="height:18px;width:60%"></div></div>
         </div>
@@ -130,36 +124,41 @@ import { Icon } from '../../shared/icon';
     </div>
   `,
   styles: `
-    .layout{display:grid;gap:32px;margin-top:12px}
-    @media (min-width:860px){.layout{grid-template-columns:340px 1fr;gap:48px;align-items:start}.media{position:sticky;top:88px}}
-    .view{display:flex;margin-bottom:12px}
-    .view button{flex:1}
-    .poster{width:100%;max-width:340px;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#101828;box-shadow:var(--sh-lg)}
+    .crumbs a+app-icon{color:var(--text-3)}
+    .hero{display:grid;gap:28px;margin-top:12px;padding-bottom:36px;border-bottom:1px solid var(--line)}
+    @media (min-width:860px){.hero{grid-template-columns:320px 1fr;gap:56px;align-items:center}}
+    .media{display:flex;flex-direction:column;gap:12px;align-items:center}
+    .poster-wrap{position:relative;width:100%;max-width:320px}
+    .poster{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:#101828;box-shadow:0 24px 48px -12px rgba(16,24,40,.28);display:block}
     .ph{display:flex;align-items:center;justify-content:center;color:#667085}
-    @media (max-width:859px){.poster{max-width:260px}}
-    .meta{display:flex;gap:8px;margin-bottom:12px}
-    h1{font-size:clamp(28px,4.4vw,40px);font-weight:700;letter-spacing:-.035em;line-height:1.1;margin-bottom:12px}
-    .facts{display:flex;gap:20px;flex-wrap:wrap;margin:20px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--text-2)}
-    .facts span{display:flex;align-items:center;gap:6px}
-    .facts app-icon{color:var(--text-3)}
-    .actions{margin-bottom:8px}
-    .locked{margin-top:24px;text-align:center;padding:36px 24px;background:var(--soft)}
-    .lock-ic{width:48px;height:48px;border-radius:12px;background:#fff;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}
-    .locked h2{font-size:20px;font-weight:600;margin-bottom:6px}
-    .locked p{color:var(--text-2);margin-bottom:18px}
-    .center{justify-content:center}
-    .sec{margin-top:36px}
-    .sec h2{font-size:20px;font-weight:600;margin-bottom:14px}
-    .prompt{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;background:#fff}
-    .p-head{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
-    .p-head .btn{margin-left:auto}
-    pre{margin:0;padding:16px;white-space:pre-wrap;word-break:break-word;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#1d2939}
-    .steps{list-style:none;padding:0;margin:0}
-    .steps li{display:flex;gap:16px;position:relative;padding-bottom:24px}
-    .steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:34px;bottom:4px;width:2px;background:var(--line)}
-    .n{width:32px;height:32px;border-radius:50%;background:var(--fg);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
-    .s-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:32px}
-    .steps p{margin-top:4px;color:var(--text-2);white-space:pre-line}
+    @media (max-width:859px){.poster-wrap,.watch{max-width:240px}}
+    .watch{max-width:320px}
+    .flip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;padding:4px;border-radius:999px;background:rgba(16,24,40,.6);backdrop-filter:blur(8px)}
+    .flip button{border:0;background:none;color:rgba(255,255,255,.8);font:600 13px/1 inherit;padding:8px 16px;border-radius:999px;cursor:pointer}
+    .flip button.on{background:#fff;color:var(--fg)}
+    .meta{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+    h1{font-size:clamp(30px,4.8vw,46px);font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-bottom:14px}
+    .lead{font-size:17px;color:var(--text-2);max-width:620px}
+    .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:18px}
+    .t-label{font-size:13px;color:var(--text-3);margin-right:4px}
+    .chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--hover);color:var(--text-2)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:1px;margin:24px 0;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:560px}
+    .stat{background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+    .stat strong{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+    .stat span{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .body{max-width:820px;margin:0 auto;padding-top:8px}
+    .locked{margin-top:40px;border-radius:20px;background:#0c111d;color:#fff;padding:32px;display:grid;gap:24px;position:relative;overflow:hidden}
+    .locked::before{content:"";position:absolute;inset:auto -80px -120px auto;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(225,29,46,.45),transparent 70%)}
+    @media (min-width:720px){.locked{grid-template-columns:1.2fr 1fr;align-items:center}}
+    .lock-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}
+    .locked h2{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+    .locked p{color:#d0d5dd;margin-bottom:20px}
+    .locked .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.24)}
+    .inside{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;position:relative}
+    .inside li{display:flex;align-items:center;gap:10px;font-size:15px;color:#f2f4f7}
+    .inside app-icon{color:#fda4ae}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
   `,
 })
 export class GuidePage {
@@ -174,15 +173,55 @@ export class GuidePage {
   protected notFound = signal(false);
   protected error = signal('');
   protected saving = signal(false);
-  protected copied = signal('');
   protected showBefore = signal(false);
   protected media = mediaUrl;
 
-  /** "3 prompts and 5 steps", or whichever of the two the guide has. */
-  protected what(g: LibraryGuide): string {
-    const n = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
-    const parts = [g.promptCount ? n(g.promptCount, 'prompt') : '', g.stepCount ? n(g.stepCount, 'step') : ''].filter(Boolean);
-    return parts.length ? parts.join(' and ') : 'the prompts and steps';
+  protected shared = signal(false);
+
+  /** The guide's own numbers, or counts of what's inside when none are set. */
+  protected stats(g: LibraryGuide): { value: string; label: string }[] {
+    if (g.stats?.length) return g.stats;
+    const out = [
+      { value: String(g.promptCount), label: g.promptCount === 1 ? 'Prompt' : 'Prompts' },
+      { value: String(g.stepCount), label: g.stepCount === 1 ? 'Step' : 'Steps' },
+    ];
+    if (g.counts?.stills) out.push({ value: String(g.counts.stills), label: 'Frames' });
+    if (g.tools.length) out.push({ value: String(g.tools.length), label: g.tools.length === 1 ? 'Tool' : 'Tools' });
+    return out;
+  }
+
+  /** What a member gets in this guide, for the locked panel. */
+  protected inside(g: LibraryGuide): string[] {
+    const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+    const c = g.counts;
+    return [
+      c?.stills ? n(c.stills, 'key frame with notes', 'key frames with notes') : '',
+      c?.beats ? `A ${c.beats}-moment timeline of the edit` : '',
+      g.promptCount ? n(g.promptCount, 'prompt to copy', 'prompts to copy') : '',
+      g.stepCount ? n(g.stepCount, 'step, in order', 'steps, in order') : '',
+      c?.takeaways ? 'Why it works, point by point' : '',
+      c?.downloads ? n(c.downloads, 'file to download', 'files to download') : '',
+    ].filter(Boolean);
+  }
+
+  protected start(event: Event): void {
+    event.preventDefault();
+    document.getElementById('guide-body')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async share(g: LibraryGuide): Promise<void> {
+    const url = `${location.origin}/guides/${g.slug}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: g.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      this.shared.set(true);
+      setTimeout(() => this.shared.set(false), 1800);
+    } catch {
+      /* cancelled or blocked */
+    }
   }
 
   constructor() {
@@ -218,16 +257,6 @@ export class GuidePage {
       this.error.set(errorMessage(err));
     } finally {
       this.saving.set(false);
-    }
-  }
-
-  async copy(id: string, text: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(text);
-      this.copied.set(id);
-      setTimeout(() => this.copied() === id && this.copied.set(''), 1500);
-    } catch {
-      /* clipboard blocked: the text is still selectable */
     }
   }
 }

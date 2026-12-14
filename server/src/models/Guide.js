@@ -18,6 +18,54 @@ const stepSchema = new mongoose.Schema(
   { _id: true },
 );
 
+// Short titled items: "Before you start" needs and "Why it works" takeaways.
+const noteSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 120 },
+    body: { type: String, trim: true, maxlength: 1000, default: "" },
+  },
+  { _id: false },
+);
+
+const stillSchema = new mongoose.Schema(
+  {
+    imageUrl: { type: String, required: true },
+    title: { type: String, trim: true, maxlength: 120, default: "" },
+    caption: { type: String, trim: true, maxlength: 300, default: "" },
+  },
+  { _id: false },
+);
+
+const statSchema = new mongoose.Schema(
+  {
+    value: { type: String, required: true, trim: true, maxlength: 20 },
+    label: { type: String, required: true, trim: true, maxlength: 60 },
+  },
+  { _id: false },
+);
+
+// One moment of the reel's timeline, e.g. 0:00 to 0:02.
+const beatSchema = new mongoose.Schema(
+  {
+    start: { type: String, trim: true, maxlength: 10, default: "" },
+    end: { type: String, trim: true, maxlength: 10, default: "" },
+    title: { type: String, required: true, trim: true, maxlength: 120 },
+    body: { type: String, trim: true, maxlength: 600, default: "" },
+  },
+  { _id: false },
+);
+
+// A file kept elsewhere (Drive, Dropbox...), linked for members to download.
+const downloadSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    description: { type: String, trim: true, maxlength: 300, default: "" },
+    size: { type: String, trim: true, maxlength: 20, default: "" },
+    url: { type: String, required: true },
+  },
+  { _id: false },
+);
+
 const guideSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 140 },
@@ -34,7 +82,15 @@ const guideSchema = new mongoose.Schema(
     media: {
       posterUrl: { type: String, default: "" },
       beforeUrl: { type: String, default: "" },
+      // Optional link to the finished reel (Instagram, YouTube...). Never a hosted file.
+      reelUrl: { type: String, default: "" },
     },
+    needs: { type: [noteSchema], default: [] },
+    stills: { type: [stillSchema], default: [] },
+    stats: { type: [statSchema], default: [] },
+    beats: { type: [beatSchema], default: [] },
+    takeaways: { type: [noteSchema], default: [] },
+    downloads: { type: [downloadSchema], default: [] },
     prompts: { type: [promptSchema], default: [] },
     steps: { type: [stepSchema], default: [] },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
@@ -55,6 +111,18 @@ guideSchema.methods.publishProblems = function publishProblems() {
   return problems;
 };
 
+const plain = (list, keys) => (list || []).map((item) => Object.fromEntries(keys.map((k) => [k, item[k] || ""])));
+const NOTE = ["title", "body"];
+const STILL = ["imageUrl", "title", "caption"];
+const STAT = ["value", "label"];
+const BEAT = ["start", "end", "title", "body"];
+const DOWNLOAD = ["name", "description", "size", "url"];
+
+/** Every uploaded or linked picture the guide uses. */
+guideSchema.methods.imageRefs = function imageRefs() {
+  return [this.media?.posterUrl, this.media?.beforeUrl, ...(this.stills || []).map((s) => s.imageUrl)].filter(Boolean);
+};
+
 guideSchema.methods.toAdmin = function toAdmin() {
   const cat = this.category;
   return {
@@ -68,9 +136,15 @@ guideSchema.methods.toAdmin = function toAdmin() {
     access: this.access,
     status: this.status,
     publishedAt: this.publishedAt,
-    media: { posterUrl: this.media?.posterUrl || "", beforeUrl: this.media?.beforeUrl || "" },
+    media: { posterUrl: this.media?.posterUrl || "", beforeUrl: this.media?.beforeUrl || "", reelUrl: this.media?.reelUrl || "" },
     prompts: this.prompts.map((p) => ({ id: p._id.toString(), label: p.label, tool: p.tool, text: p.text })),
     steps: this.steps.map((s) => ({ id: s._id.toString(), title: s.title, body: s.body, tool: s.tool })),
+    needs: plain(this.needs, NOTE),
+    stills: plain(this.stills, STILL),
+    stats: plain(this.stats, STAT),
+    beats: plain(this.beats, BEAT),
+    takeaways: plain(this.takeaways, NOTE),
+    downloads: plain(this.downloads, DOWNLOAD),
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
   };
@@ -93,7 +167,10 @@ guideSchema.methods.toListItem = function toListItem() {
   };
 };
 
-/** A guide as the member side sees it. Locked guides leave out the before picture, prompts and steps. */
+/**
+ * A guide as the member side sees it. Anyone sees the summary, thumbnail, reel link, what you need and the numbers.
+ * Locked guides leave out the before picture, stills, timeline, prompts, steps, takeaways and downloads.
+ */
 guideSchema.methods.toMember = function toMember(user, { full = false } = {}) {
   const cat = this.category;
   const locked = this.access === "members" && !user?.hasActiveAccess();
@@ -114,8 +191,16 @@ guideSchema.methods.toMember = function toMember(user, { full = false } = {}) {
   if (user) out.saved = (user.savedGuides || []).some((id) => id.equals(this._id));
   if (full) {
     out.tags = this.tags;
+    out.reelUrl = this.media?.reelUrl || "";
+    out.needs = plain(this.needs, NOTE);
+    out.stats = plain(this.stats, STAT);
+    out.counts = { stills: this.stills.length, beats: this.beats.length, takeaways: this.takeaways.length, downloads: this.downloads.length };
     if (!locked) {
       out.media = { beforeUrl: this.media?.beforeUrl || "" };
+      out.stills = plain(this.stills, STILL);
+      out.beats = plain(this.beats, BEAT);
+      out.takeaways = plain(this.takeaways, NOTE);
+      out.downloads = plain(this.downloads, DOWNLOAD);
       out.prompts = this.prompts.map((p) => ({ id: p._id.toString(), label: p.label, tool: p.tool, text: p.text }));
       out.steps = this.steps.map((s) => ({ id: s._id.toString(), title: s.title, body: s.body, tool: s.tool }));
     }

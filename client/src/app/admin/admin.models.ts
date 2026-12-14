@@ -1,3 +1,5 @@
+import { GuideBeat, GuideDownload, GuideNote, GuideStat, GuideStill } from '../core/models';
+
 export type GuideStatus = 'draft' | 'published';
 export type GuideAccess = 'free' | 'members';
 
@@ -42,9 +44,21 @@ export interface GuideMedia {
   posterUrl: string;
   /** Optional picture of the starting clip. */
   beforeUrl: string;
+  /** Optional link to the finished reel (Instagram, YouTube...). */
+  reelUrl: string;
 }
 
-export interface Guide {
+/** The extra sections of a guide page, all optional. */
+export interface GuideExtras {
+  needs: GuideNote[];
+  stills: GuideStill[];
+  stats: GuideStat[];
+  beats: GuideBeat[];
+  takeaways: GuideNote[];
+  downloads: GuideDownload[];
+}
+
+export interface Guide extends GuideExtras {
   id: string;
   title: string;
   slug: string;
@@ -63,7 +77,7 @@ export interface Guide {
 }
 
 /** What the editor sends on save. */
-export interface GuideInput {
+export interface GuideInput extends GuideExtras {
   title: string;
   slug?: string;
   summary: string;

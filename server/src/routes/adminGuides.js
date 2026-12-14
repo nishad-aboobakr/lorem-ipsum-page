@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import { Guide } from "../models/Guide.js";
 import { Category } from "../models/Category.js";
 import { asyncHandler, HttpError } from "../middleware/errors.js";
-import { escapeRegex, imageRef, slugify, str } from "../lib/text.js";
+import { escapeRegex, imageRef, slugify, str, url } from "../lib/text.js";
 import { Image, IMAGE_PATH_RE } from "../models/Image.js";
 
 const router = Router();
@@ -55,14 +55,36 @@ function steps(value) {
   });
 }
 
-const mediaRefs = (guide) => [guide.media?.posterUrl, guide.media?.beforeUrl].filter(Boolean);
+/** Reads a list of small objects, dropping fully empty rows; required fields must be filled in. */
+function rows(value, field, max, shape) {
+  if (!Array.isArray(value)) throw new HttpError(400, `${field} must be a list.`, "invalid");
+  const out = [];
+  for (const [i, raw] of value.entries()) {
+    const row = {};
+    for (const [key, spec] of Object.entries(shape)) row[key] = spec.read(raw?.[key], `${field} ${i + 1} ${spec.name}`);
+    if (Object.values(row).every((v) => !v)) continue;
+    for (const [key, spec] of Object.entries(shape)) {
+      if (spec.required && !row[key]) throw new HttpError(400, `${field} ${i + 1} needs ${spec.name}.`, "invalid");
+    }
+    out.push(row);
+  }
+  if (out.length > max) throw new HttpError(400, `Too many ${field.toLowerCase()} items (max ${max}).`, "invalid");
+  return out;
+}
+
+const text = (name, max, required = false) => ({ name, required, read: (v, f) => str(v, f, max) });
+const link = (name, required = false) => ({ name, required, read: (v, f) => url(v, f) });
+const picture = (name, required = false) => ({ name, required, read: (v, f) => imageRef(v, f) });
+const NOTE = { title: text("a title", 120, true), body: text("text", 1000) };
+
+const mediaRefs = (guide) => guide.imageRefs();
 
 /** Deletes uploaded pictures from the list that no guide uses any more. */
 async function dropUnusedImages(paths) {
   for (const path of new Set(paths)) {
     const m = IMAGE_PATH_RE.exec(path || "");
     if (!m) continue;
-    const used = await Guide.exists({ $or: [{ "media.posterUrl": path }, { "media.beforeUrl": path }] });
+    const used = await Guide.exists({ $or: [{ "media.posterUrl": path }, { "media.beforeUrl": path }, { "stills.imageUrl": path }] });
     if (!used) await Image.deleteOne({ _id: m[1] });
   }
 }
@@ -99,7 +121,20 @@ async function applyBody(guide, body = {}) {
     guide.media = {
       posterUrl: imageRef(body.media?.posterUrl, "Thumbnail"),
       beforeUrl: imageRef(body.media?.beforeUrl, "Before picture"),
+      reelUrl: url(body.media?.reelUrl, "Reel link"),
     };
+  }
+  if (body.needs !== undefined) guide.needs = rows(body.needs, "Before you start", 12, NOTE);
+  if (body.stills !== undefined) {
+    guide.stills = rows(body.stills, "Still", 12, { imageUrl: picture("a picture", true), title: text("a title", 120), caption: text("a caption", 300) });
+  }
+  if (body.stats !== undefined) guide.stats = rows(body.stats, "Number", 6, { value: text("a value", 20, true), label: text("a label", 60, true) });
+  if (body.beats !== undefined) {
+    guide.beats = rows(body.beats, "Timeline", 30, { start: text("a start time", 10), end: text("an end time", 10), title: text("a title", 120, true), body: text("text", 600) });
+  }
+  if (body.takeaways !== undefined) guide.takeaways = rows(body.takeaways, "Why it works", 12, NOTE);
+  if (body.downloads !== undefined) {
+    guide.downloads = rows(body.downloads, "Download", 10, { name: text("a name", 120, true), description: text("a description", 300), size: text("a size", 20), url: link("a link", true) });
   }
   if (body.prompts !== undefined) guide.prompts = prompts(body.prompts);
   if (body.steps !== undefined) guide.steps = steps(body.steps);
