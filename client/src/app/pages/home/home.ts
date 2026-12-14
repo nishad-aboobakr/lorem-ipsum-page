@@ -92,7 +92,7 @@ import { Icon } from '../../shared/icon';
     .body{padding-top:28px}
     .cats{margin-bottom:24px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
     .cats::-webkit-scrollbar{display:none}
-    @media (max-width:640px){.cats{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;scroll-padding-left:20px}}
+    @media (max-width:640px){.cats{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scroll-padding-left:16px}}
     .count{font-size:14px;color:var(--text-3);margin-bottom:16px}
     .more{text-align:center;margin-top:32px}
     .reel-skel{aspect-ratio:9/16;border-radius:16px}
