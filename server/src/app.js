@@ -17,14 +17,16 @@ function proxyCheck(req, res, next) {
   if (!proxyChecked && req.path.startsWith("/api/")) {
     proxyChecked = true;
     const hops = (req.get("x-forwarded-for") || "").split(",").filter((s) => s.trim()).length;
-    console.log(`proxy check: forwarded hops=${hops} reqIpPrivate=${PRIVATE_IP.test(req.ip || "")} cfConnectingIp=${Boolean(req.get("cf-connecting-ip"))} trueClientIp=${Boolean(req.get("true-client-ip"))}`);
+    console.log(`proxy check: forwarded hops=${hops} reqIpPrivate=${PRIVATE_IP.test(req.ip || "")} cfConnectingIp=${Boolean(req.get("cf-connecting-ip"))} trueClientIp=${Boolean(req.get("true-client-ip"))} ipMatchesCf=${req.ip === req.get("cf-connecting-ip")}`);
   }
   next();
 }
 
 export function createApp() {
   const app = express();
-  app.set("trust proxy", 1);
+  // Requests reach the app through three proxies on Render (Cloudflare and Render's own),
+  // so the visitor's address is the third from the end. With 1, every visitor shared one address.
+  app.set("trust proxy", 3);
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     res.set({
