@@ -63,9 +63,9 @@ import { GuideSections } from '../../shared/guide-sections';
               <div class="tools"><span class="t-label">Made with</span>@for (t of g.tools; track t) { <span class="chip">{{ t }}</span> }</div>
             }
 
-            <div class="stats">
+            <div class="numbers">
               @for (st of stats(g); track $index) {
-                <div class="stat"><strong>{{ st.value }}</strong><span>{{ st.label }}</span></div>
+                <div class="num"><strong>{{ st.value }}</strong><span>{{ st.label }}</span></div>
               }
             </div>
 
@@ -143,19 +143,19 @@ import { GuideSections } from '../../shared/guide-sections';
     .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:18px}
     .t-label{font-size:13px;color:var(--text-3);margin-right:4px}
     .chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--hover);color:var(--text-2)}
-    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:1px;margin:24px 0;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:560px}
-    .stat{background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-    .stat strong{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
-    .stat span{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+    .numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:1px;margin:24px 0;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:560px}
+    .num{background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+    .num strong{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+    .num span{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
     .actions{display:flex;gap:8px;flex-wrap:wrap}
     @media (max-width:520px){
       .hero{gap:22px;padding-bottom:28px}
       .lead{font-size:16px}
-      .stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}
-      .stat:last-child:nth-child(odd){grid-column:1/-1}
-      .stat{padding:12px 14px}
-      .stat strong{font-size:20px}
-      .stat span{font-size:11px}
+      .numbers{grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}
+      .num:last-child:nth-child(odd){grid-column:1/-1}
+      .num{padding:12px 14px}
+      .num strong{font-size:20px}
+      .num span{font-size:11px}
       .actions>*{flex:1 1 0;justify-content:center}
       .actions>:first-child{flex:1 1 100%}
       .locked{padding:24px 20px;margin-top:32px}
