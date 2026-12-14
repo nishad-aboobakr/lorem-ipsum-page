@@ -1,0 +1,39 @@
+import mongoose from "mongoose";
+
+const accessSchema = new mongoose.Schema({
+  plan: { type: String, default: null },
+  startsAt: { type: Date, default: null },
+  endsAt: { type: Date, default: null },
+}, { _id: false });
+
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  passwordHash: { type: String, required: true },
+  role: { type: String, enum: ["member", "admin"], default: "member", index: true },
+  status: { type: String, enum: ["active", "blocked"], default: "active", index: true },
+  access: { type: accessSchema, default: () => ({}) },
+  lastLoginAt: { type: Date, default: null },
+}, { timestamps: true });
+
+userSchema.methods.hasActiveAccess = function () {
+  if (this.role === "admin") return true;
+  return Boolean(this.access?.endsAt && this.access.endsAt > new Date());
+};
+
+userSchema.methods.toPublic = function () {
+  return {
+    id: this._id,
+    name: this.name,
+    email: this.email,
+    role: this.role,
+    access: {
+      active: this.hasActiveAccess(),
+      plan: this.access?.plan || null,
+      endsAt: this.access?.endsAt || null,
+    },
+    createdAt: this.createdAt,
+  };
+};
+
+export const User = mongoose.models.User || mongoose.model("User", userSchema);

@@ -1,0 +1,31 @@
+import express from "express";
+import cors from "cors";
+import { config, isConfigured } from "./config.js";
+import { dbReady } from "./db.js";
+import authRoutes from "./routes/auth.js";
+import adminRoutes from "./routes/admin.js";
+import { notFound, errorHandler } from "./middleware/errors.js";
+
+export function createApp() {
+  const app = express();
+  app.set("trust proxy", 1);
+  app.disable("x-powered-by");
+  app.use(express.json({ limit: "100kb" }));
+  app.use(cors({
+    origin(origin, cb) {
+      if (!origin || config.allowedOrigins.includes(origin)) return cb(null, true);
+      cb(new Error("Not allowed by CORS"));
+    },
+  }));
+
+  app.get("/health", (req, res) => {
+    res.json({ ok: true, configured: isConfigured(), db: dbReady() });
+  });
+
+  app.use("/api/auth", authRoutes);
+  app.use("/api/admin", adminRoutes);
+
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}

@@ -1,0 +1,55 @@
+import jwt from "jsonwebtoken";
+import { config, isConfigured } from "../config.js";
+import { dbReady } from "../db.js";
+import { User } from "../models/User.js";
+import { HttpError, asyncHandler } from "./errors.js";
+
+export function ready(req, res, next) {
+  if (!isConfigured()) return next(new HttpError(503, "Server is not configured yet.", "not_configured"));
+  if (!dbReady()) return next(new HttpError(503, "Database is not connected yet.", "db_down"));
+  next();
+}
+
+export const signToken = (user) =>
+  jwt.sign({ sub: String(user._id), role: user.role }, config.jwtSecret, { expiresIn: config.tokenTtl });
+
+const bearer = (req) => (req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+
+async function loadUser(token) {
+  if (!token) return null;
+  try {
+    const { sub } = jwt.verify(token, config.jwtSecret);
+    return await User.findById(sub);
+  } catch {
+    return null;
+  }
+}
+
+// Sets req.user when a valid token is sent; never fails.
+export const optionalAuth = asyncHandler(async (req, res, next) => {
+  const user = await loadUser(bearer(req));
+  req.user = user && user.status === "active" ? user : null;
+  next();
+});
+
+export const requireAuth = asyncHandler(async (req, res, next) => {
+  const user = await loadUser(bearer(req));
+  if (!user) throw new HttpError(401, "Please sign in again.", "unauthorized");
+  if (user.status !== "active") throw new HttpError(403, "This account is blocked.", "blocked");
+  req.user = user;
+  next();
+});
+
+export function requireAdmin(req, res, next) {
+  if (req.user?.role !== "admin") return next(new HttpError(403, "Admins only.", "forbidden"));
+  next();
+}
+
+// Promotes an account to admin when its email is listed in ADMIN_EMAILS.
+export async function applyAdminList(user) {
+  if (user.role !== "admin" && config.adminEmails.includes(user.email)) {
+    user.role = "admin";
+    await user.save();
+  }
+  return user;
+}
