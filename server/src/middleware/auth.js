@@ -18,8 +18,11 @@ const bearer = (req) => (req.headers.authorization || "").replace(/^Bearer\s+/i,
 async function loadUser(token) {
   if (!token) return null;
   try {
-    const { sub } = jwt.verify(token, config.jwtSecret);
-    return await User.findById(sub);
+    const { sub, iat } = jwt.verify(token, config.jwtSecret);
+    const user = await User.findById(sub);
+    // Tokens issued before the last password change no longer count.
+    if (user?.passwordChangedAt && iat * 1000 < user.passwordChangedAt.getTime()) return null;
+    return user;
   } catch {
     return null;
   }

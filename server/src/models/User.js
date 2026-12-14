@@ -14,6 +14,11 @@ const userSchema = new mongoose.Schema({
   status: { type: String, enum: ["active", "blocked"], default: "active", index: true },
   access: { type: accessSchema, default: () => ({}) },
   lastLoginAt: { type: Date, default: null },
+  // Password reset: only a hash of the emailed token is stored.
+  resetTokenHash: { type: String, default: null, index: { sparse: true } },
+  resetTokenExpires: { type: Date, default: null },
+  // Sign-ins issued before this time stop working (set when the password changes).
+  passwordChangedAt: { type: Date, default: null },
   savedGuides: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Guide" }], default: [] },
 }, { timestamps: true });
 

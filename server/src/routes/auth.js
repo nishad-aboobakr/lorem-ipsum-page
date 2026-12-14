@@ -1,5 +1,8 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
+import crypto from "node:crypto";
+import { config } from "../config.js";
+import { mailReady, sendMail } from "../lib/mail.js";
 import { User } from "../models/User.js";
 import { HttpError, asyncHandler } from "../middleware/errors.js";
 import { ready, requireAuth, signToken, applyAdminList } from "../middleware/auth.js";
@@ -8,6 +11,13 @@ import { rateLimit } from "../middleware/rateLimit.js";
 const router = Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
+const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
+const RESET_MINUTES = 30;
+
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
+
+// Marks old sign-ins as expired; one second back so the new token issued right after still works.
+const markPasswordChanged = (user) => { user.passwordChangedAt = new Date(Date.now() - 1000); };
 
 const session = (user) => ({ token: signToken(user), user: user.toPublic() });
 
@@ -51,8 +61,59 @@ router.post("/password", limiter, ready, requireAuth, asyncHandler(async (req, r
   }
   if (next.length < 8) throw new HttpError(400, "New password must be at least 8 characters.", "invalid");
   req.user.passwordHash = await bcrypt.hash(next, 12);
+  markPasswordChanged(req.user);
   await req.user.save();
+  res.json(session(req.user));
+}));
+
+// Step 1: email a reset link. The answer is the same whether or not the account exists.
+router.post("/forgot", resetLimiter, ready, asyncHandler(async (req, res) => {
+  if (!mailReady()) throw new HttpError(503, "Password reset by email isn't set up yet. Please contact us.", "mail_off");
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) throw new HttpError(400, "Please enter a valid email.", "invalid");
+  const user = await User.findOne({ email, status: "active" });
+  if (user) {
+    const token = crypto.randomBytes(32).toString("hex");
+    user.resetTokenHash = hashToken(token);
+    user.resetTokenExpires = new Date(Date.now() + RESET_MINUTES * 60 * 1000);
+    await user.save();
+    const link = `${config.appUrl}/reset-password?token=${token}`;
+    try {
+      await sendMail({
+        to: user.email,
+        subject: "Reset your copycat.in password",
+        text: `Hi ${user.name},\n\nUse this link to set a new password. It works for ${RESET_MINUTES} minutes:\n${link}\n\nIf you didn't ask for this, you can ignore this email.`,
+        html: `<p>Hi ${escapeHtml(user.name)},</p><p>Use this link to set a new password. It works for ${RESET_MINUTES} minutes.</p><p><a href="${link}">Set a new password</a></p><p>If you didn't ask for this, you can ignore this email.</p>`,
+      });
+    } catch (err) {
+      console.error("Reset email failed:", err.message);
+      throw new HttpError(502, "We couldn't send the email just now. Please try again in a few minutes.", "mail_failed");
+    }
+  }
   res.json({ ok: true });
 }));
+
+// Step 2: set the new password with the emailed token, then sign in.
+router.post("/reset", limiter, ready, asyncHandler(async (req, res) => {
+  const token = String(req.body?.token || "");
+  const password = String(req.body?.password || "");
+  if (!/^[a-f0-9]{64}$/.test(token)) throw new HttpError(400, "This reset link isn't valid. Please ask for a new one.", "bad_token");
+  if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters.", "invalid");
+  const user = await User.findOne({ resetTokenHash: hashToken(token), resetTokenExpires: { $gt: new Date() } });
+  if (!user) throw new HttpError(400, "This reset link has expired or was already used. Please ask for a new one.", "bad_token");
+  if (user.status !== "active") throw new HttpError(403, "This account is blocked.", "blocked");
+  user.passwordHash = await bcrypt.hash(password, 12);
+  user.resetTokenHash = null;
+  user.resetTokenExpires = null;
+  markPasswordChanged(user);
+  user.lastLoginAt = new Date();
+  await user.save();
+  await applyAdminList(user);
+  res.json(session(user));
+}));
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
 export default router;

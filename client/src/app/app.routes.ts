@@ -22,6 +22,11 @@ export const routes: Routes = [
     title: 'Your account · copycat.in',
   },
   {
+    path: 'reset-password',
+    loadComponent: () => import('./pages/reset/reset').then((m) => m.ResetPassword),
+    title: 'Set a new password · copycat.in',
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),

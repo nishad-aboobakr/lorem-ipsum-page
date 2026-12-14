@@ -44,8 +44,17 @@ export class AuthService {
     return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/signup`, { name, email, password })));
   }
 
+  /** Changing the password signs out other devices, so the fresh session is kept here. */
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${API_BASE}/api/auth/password`, { currentPassword, newPassword }));
+    this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/password`, { currentPassword, newPassword })));
+  }
+
+  async forgotPassword(email: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${API_BASE}/api/auth/forgot`, { email }));
+  }
+
+  async resetPassword(token: string, password: string): Promise<User> {
+    return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/reset`, { token, password })));
   }
 
   signOut(): void {

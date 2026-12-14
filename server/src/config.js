@@ -8,6 +8,13 @@ export const config = {
   allowedOrigins: list(process.env.ALLOWED_ORIGINS, "https://lorem-ipsum-page.vercel.app"),
   adminEmails: list(process.env.ADMIN_EMAILS).map((e) => e.toLowerCase()),
   tokenTtl: "7d",
+  // Where reset links point. Change to https://copycat.in once the domain is live.
+  appUrl: (process.env.APP_URL || "https://lorem-ipsum-page.vercel.app").replace(/\/+$/, ""),
+  mail: {
+    provider: (process.env.MAIL_PROVIDER || "").trim().toLowerCase(),
+    apiKey: process.env.MAIL_API_KEY || "",
+    from: process.env.MAIL_FROM || "",
+  },
 };
 
 export const isConfigured = () => Boolean(config.mongoUri && config.jwtSecret);
