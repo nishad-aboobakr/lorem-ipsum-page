@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 
 type Section = { h: string; p?: string[]; list?: string[] };
 type Doc = { title: string; intro: string; sections: Section[] };
@@ -159,7 +159,7 @@ const DOCS: Record<string, Doc> = {
 
 @Component({
   selector: 'app-legal',
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   template: `
     <div class="container-sm page">
       <div class="page-head">
@@ -183,9 +183,9 @@ const DOCS: Record<string, Doc> = {
         <p>Questions about this page? Email <a [href]="'mailto:' + email">{{ email }}</a>.</p>
       </section>
       <nav class="more" aria-label="Other policies">
-        <a routerLink="/privacy">Privacy policy</a>
-        <a routerLink="/terms">Terms of service</a>
-        <a routerLink="/refunds">Refund policy</a>
+        <a routerLink="/privacy" routerLinkActive="on" ariaCurrentWhenActive="page">Privacy policy</a>
+        <a routerLink="/terms" routerLinkActive="on" ariaCurrentWhenActive="page">Terms of service</a>
+        <a routerLink="/refunds" routerLinkActive="on" ariaCurrentWhenActive="page">Refund policy</a>
       </nav>
     </div>
   `,
@@ -193,14 +193,16 @@ const DOCS: Record<string, Doc> = {
     .intro{margin-bottom:28px}
     section{margin-bottom:28px}
     h2{font-size:18px;font-weight:600;margin-bottom:10px}
-    p{color:var(--text-2);line-height:1.7}
+    p{color:var(--text-2);line-height:1.7;overflow-wrap:anywhere}
     p+p{margin-top:10px}
-    ul{margin:0;padding-left:20px;color:var(--text-2);line-height:1.7}
+    ul{margin:0;padding-left:20px;color:var(--text-2);line-height:1.7;overflow-wrap:anywhere}
     li+li{margin-top:6px}
-    .contact a{color:var(--brand);font-weight:600;word-break:break-all}
+    .contact a{color:var(--brand);font-weight:600}
     .more{display:flex;flex-wrap:wrap;gap:8px 20px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
     .more a{color:var(--text-3)}
-    .more a:hover{color:var(--fg)}
+    .more a:hover,.more a.on{color:var(--fg)}
+    .more a.on{font-weight:600}
+    @media (max-width:640px){h2{font-size:17px}.intro{font-size:16px}}
   `,
 })
 export class Legal {
