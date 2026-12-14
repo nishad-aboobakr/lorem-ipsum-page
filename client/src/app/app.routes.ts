@@ -5,6 +5,17 @@ import { authGuard, adminGuard } from './core/guards';
 export const routes: Routes = [
   { path: '', component: Home, title: 'copycat.in · AI-edited reel guides' },
   {
+    path: 'guides/:slug',
+    loadComponent: () => import('./pages/guide/guide').then((m) => m.GuidePage),
+    title: 'Guide · copycat.in',
+  },
+  {
+    path: 'saved',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/saved/saved').then((m) => m.Saved),
+    title: 'Saved guides · copycat.in',
+  },
+  {
     path: 'account',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/account/account').then((m) => m.Account),

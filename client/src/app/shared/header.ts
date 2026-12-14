@@ -18,6 +18,7 @@ import { AuthDialogService } from '../core/auth-dialog.service';
             @if (auth.isAdmin()) {
               <a routerLink="/admin" class="btn-ghost">Admin</a>
             }
+            <a routerLink="/saved" class="btn-ghost">Saved</a>
             <a routerLink="/account" class="hi">Hi, {{ firstName(user.name) }}</a>
             <button type="button" class="btn-ghost" (click)="signOut()">Log out</button>
           } @else {
