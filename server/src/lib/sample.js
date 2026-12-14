@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { Guide } from "../models/Guide.js";
 import { Category } from "../models/Category.js";
 import { User } from "../models/User.js";
+import { moreSamples } from "./sample-more.js";
 
 // One sample guide filled with dummy content, so every section of the guide page can be seen.
 // It is created once: a marker in the "meta" collection stops it coming back after it is deleted.
@@ -95,5 +96,34 @@ export async function seedSampleGuide() {
     await meta.updateOne({ key: MARKER }, { $set: { key: MARKER, at: new Date() } }, { upsert: true });
   } catch (err) {
     console.error("Sample guide was not created:", err.message);
+  }
+}
+
+const MORE_MARKER = "sample-guides-v2";
+const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Six more sample guides across a few categories, created once like the first. */
+export async function seedMoreSamples() {
+  try {
+    const meta = mongoose.connection.db.collection("meta");
+    if (await meta.findOne({ key: MORE_MARKER })) return;
+    const admin = await User.findOne({ role: "admin" }).select("_id").lean();
+    let order = await Category.countDocuments();
+    const cats = new Map();
+    let made = 0;
+    for (const { key, category, ...g } of moreSamples()) {
+      if (await Guide.exists({ slug: g.slug })) continue;
+      if (!cats.has(category)) {
+        const slug = slugify(category);
+        const found = (await Category.findOne({ slug }).select("_id").lean()) ?? (await Category.create({ name: category, slug, order: order++ }));
+        cats.set(category, found._id);
+      }
+      await Guide.create({ ...g, category: cats.get(category), createdBy: admin?._id ?? null });
+      made++;
+    }
+    await meta.updateOne({ key: MORE_MARKER }, { $set: { key: MORE_MARKER, at: new Date() } }, { upsert: true });
+    console.log(`Created ${made} more sample guides.`);
+  } catch (err) {
+    console.error("More sample guides were not created:", err.message);
   }
 }

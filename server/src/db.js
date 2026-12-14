@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { config } from "./config.js";
-import { seedSampleGuide } from "./lib/sample.js";
+import { seedMoreSamples, seedSampleGuide } from "./lib/sample.js";
 
 export const dbReady = () => mongoose.connection.readyState === 1;
 
@@ -12,7 +12,7 @@ export function connectDb() {
   mongoose.connect(config.mongoUri, { dbName: "copycat" })
     .then(() => {
       console.log("Connected to MongoDB");
-      return seedSampleGuide();
+      return seedSampleGuide().then(seedMoreSamples);
     })
     .catch((err) => console.error("MongoDB connection failed:", err.message));
 }
