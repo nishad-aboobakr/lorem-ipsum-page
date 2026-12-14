@@ -20,6 +20,9 @@ import { Icon } from './icon';
             @if (mode === 'forgot') {
               <h2 id="authTitle">Reset your password</h2>
               <p>Enter your email and we'll send you a link to set a new password.</p>
+            } @else if (mode === 'signup' && joined()) {
+              <h2 id="authTitle">Check your email</h2>
+              <p>One more step to finish signing up.</p>
             } @else {
               <h2 id="authTitle">{{ mode === 'signup' ? 'Create your account' : 'Welcome back' }}</h2>
               <p>{{ mode === 'signup' ? 'It takes less than a minute.' : 'Sign in to keep learning.' }}</p>
@@ -41,6 +44,10 @@ import { Icon } from './icon';
               </form>
               <p class="foot"><button type="button" class="link" (click)="switch('signin')">Back to sign in</button></p>
             }
+          } @else if (mode === 'signup' && joined()) {
+            <div class="alert alert-ok"><app-icon name="mail" />We've sent a confirmation link to {{ joined() }}. Open it to finish creating your account. It works for 48 hours, so check your spam folder too.</div>
+            <p class="small-note">Already have an account with this email? We've sent sign-in help there instead.</p>
+            <button type="button" class="btn btn-secondary btn-block mt" (click)="switch('signin')">Back to sign in</button>
           } @else {
             <div class="seg wide" role="tablist">
               <button type="button" role="tab" [class.on]="mode === 'signin'" [attr.aria-selected]="mode === 'signin'" (click)="switch('signin')">Sign in</button>
@@ -100,6 +107,7 @@ import { Icon } from './icon';
     .mt{margin-top:14px}
     .foot{text-align:center;font-size:14px;color:var(--text-3);margin-top:18px}
     .alert{line-height:1.45}
+    .small-note{font-size:13px;color:var(--text-3);text-align:center;margin-top:12px}
   `,
 })
 export class AuthModal {
@@ -113,6 +121,8 @@ export class AuthModal {
   protected busy = signal(false);
   protected error = signal('');
   protected sent = signal(false);
+  /** The email a sign-up link was just sent to. */
+  protected joined = signal('');
   protected show = signal(false);
   protected label = computed(() =>
     this.busy() ? 'Please wait…' : this.dialog.mode() === 'signup' ? 'Create account' : 'Sign in',
@@ -126,11 +136,16 @@ export class AuthModal {
       const el = this.first() ?? this.emailInput();
       if (this.dialog.mode() && el) queueMicrotask(() => el.nativeElement.focus());
     });
+    // Start fresh each time the dialog is closed.
+    effect(() => {
+      if (!this.dialog.mode()) { this.joined.set(''); this.sent.set(false); this.error.set(''); }
+    });
   }
 
   switch(mode: AuthMode): void {
     this.error.set('');
     this.sent.set(false);
+    this.joined.set('');
     this.dialog.mode.set(mode);
   }
 
@@ -151,8 +166,13 @@ export class AuthModal {
     this.error.set('');
     this.busy.set(true);
     try {
-      if (mode === 'signup') await this.auth.signUp(this.name.trim(), this.email.trim(), this.password);
-      else await this.auth.signIn(this.email.trim(), this.password);
+      if (mode === 'signup') {
+        await this.auth.signUp(this.name.trim(), this.email.trim(), this.password);
+        this.joined.set(this.email.trim());
+        this.name = this.password = '';
+        return;
+      }
+      await this.auth.signIn(this.email.trim(), this.password);
       const next = this.dialog.returnUrl;
       this.name = this.email = this.password = '';
       this.dialog.close();

@@ -40,8 +40,9 @@ export class AuthService {
     return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/signin`, { email, password })));
   }
 
-  async signUp(name: string, email: string, password: string): Promise<User> {
-    return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/signup`, { name, email, password })));
+  /** Starts a sign-up. Nothing is signed in until the emailed link is used. */
+  async signUp(name: string, email: string, password: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${API_BASE}/api/auth/signup`, { name, email, password }));
   }
 
   /** Changing the password signs out other devices, so the fresh session is kept here. */

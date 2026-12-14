@@ -105,7 +105,7 @@ export function verifyEmail({ name, link, hours }) {
     heading: "Confirm your email",
     paragraphs: [
       `Hi ${first},`,
-      `Thanks for joining copycat.video. Tap the button below to confirm this is your email. You'll need to confirm it before you can buy a membership. The link works for ${hours} hours.`,
+      `Thanks for joining copycat.video. Tap the button below to confirm this is your email and finish creating your account. The link works for ${hours} hours.`,
     ],
     action: { href: link, label: "Confirm my email" },
     note: "Didn't sign up? You can ignore this email and nothing will happen.",
@@ -113,6 +113,28 @@ export function verifyEmail({ name, link, hours }) {
   };
   return {
     subject: "Confirm your email for copycat.video",
+    html: layout(content),
+    text: plain(content),
+  };
+}
+
+export function accountExistsEmail({ name }) {
+  const first = String(name || "").trim().split(/\s+/)[0] || "there";
+  const app = config.appUrl;
+  const content = {
+    preheader: "You already have an account with this email.",
+    heading: "You already have an account",
+    paragraphs: [
+      `Hi ${first},`,
+      "Someone just tried to create a new copycat.video account with this email. You already have one, so nothing was changed.",
+      "If that was you, open the site and tap Sign in at the top. If you've forgotten your password, choose \"Forgot password?\" there.",
+    ],
+    action: { href: app, label: "Go to copycat.video" },
+    note: "Wasn't you? You can ignore this email. Your account and password stay the same.",
+    reason: "You're getting this because this email was used on the copycat.video sign-up form.",
+  };
+  return {
+    subject: "You already have a copycat.video account",
     html: layout(content),
     text: plain(content),
   };

@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { config } from "../config.js";
 import { mailReady, sendMail } from "../lib/mail.js";
-import { resetPasswordEmail, verifyEmail } from "../lib/mail-templates.js";
+import { resetPasswordEmail, verifyEmail, accountExistsEmail } from "../lib/mail-templates.js";
 import { User } from "../models/User.js";
 import { HttpError, asyncHandler } from "../middleware/errors.js";
 import { ready, requireAuth, signToken, applyAdminList, revokeToken } from "../middleware/auth.js";
@@ -16,12 +16,27 @@ const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
 const RESET_MINUTES = 30;
 const VERIFY_HOURS = 48;
 const verifyLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
-// Sign-ups per address, which also slows anyone checking which emails have accounts.
+// Sign-ups per visitor.
 const signupLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 10 });
-// Reset emails per address: one every 2 minutes and 5 a day, so nobody can flood an inbox.
-const resetGuard = accountGuard({ windowMs: 24 * 60 * 60 * 1000, max: 5 });
-const lastReset = new Map();
-const RESET_GAP_MS = 2 * 60 * 1000;
+
+/** Per-address email limit: one every 2 minutes and `perDay` a day, so nobody can flood an inbox. */
+function mailThrottle(perDay = 5) {
+  const daily = accountGuard({ windowMs: 24 * 60 * 60 * 1000, max: perDay });
+  const last = new Map();
+  const GAP = 2 * 60 * 1000;
+  /** True when an email to this address may go now (and counts it). */
+  return (email) => {
+    const now = Date.now();
+    for (const [k, t] of last) if (now - t > GAP) last.delete(k);
+    if (last.has(email) || daily.blocked(email)) return false;
+    last.set(email, now);
+    daily.fail(email);
+    return true;
+  };
+}
+const canSendReset = mailThrottle();
+// Shared by sign-up and sign-in, which both send confirmation links.
+const canSendSignupMail = mailThrottle();
 // A real hash to compare against when no account exists, so a wrong email takes as long as a wrong password.
 const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString("hex"), 12);
 // Wrong passwords are also counted per account, so guessing from many addresses is slowed too.
@@ -36,7 +51,7 @@ const markPasswordChanged = (user) => { user.passwordChangedAt = new Date(Date.n
 
 const session = (user) => ({ token: signToken(user), user: user.toPublic() });
 
-const VERIFY_USED = "This confirmation link has expired or was already used. Sign in and ask for a new one from your account page.";
+const VERIFY_USED = "This confirmation link has expired or was already used. Sign in with your email and password and we'll send you a new one.";
 
 /** Stores a fresh confirmation token on the user and emails the link. Returns false when mail isn't set up. */
 async function sendVerifyEmail(user) {
@@ -49,6 +64,8 @@ async function sendVerifyEmail(user) {
   return true;
 }
 
+// The answer is the same whether or not the email has an account, so the form can't be used to
+// find out who is a member. The account only works once the emailed link is used.
 router.post("/signup", signupLimiter, limiter, ready, asyncHandler(async (req, res) => {
   const name = String(req.body?.name || "").trim();
   const email = String(req.body?.email || "").trim().toLowerCase();
@@ -57,15 +74,29 @@ router.post("/signup", signupLimiter, limiter, ready, asyncHandler(async (req, r
   if (name.length > 80) throw new HttpError(400, "Name is too long.", "invalid");
   if (!EMAIL_RE.test(email)) throw new HttpError(400, "Please enter a valid email.", "invalid");
   if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters.", "invalid");
-  if (await User.exists({ email })) throw new HttpError(409, "An account with this email already exists.", "exists");
-  const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, 12), emailVerified: false, lastLoginAt: new Date() });
-  // The account works at once; confirming the email is needed before paying or getting admin rights.
+  if (!mailReady()) throw new HttpError(503, "Sign-up isn't open yet. Please try again later.", "mail_off");
+  // Answer first, so the reply looks and takes the same for new and existing emails.
+  res.status(202).json({ ok: true });
   try {
-    await sendVerifyEmail(user);
+    if (!canSendSignupMail(email)) return;
+    const existing = await User.findOne({ email });
+    if (!existing) {
+      const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, 12), emailVerified: false });
+      await sendVerifyEmail(user);
+    } else if (existing.status !== "active") {
+      return;
+    } else if (!existing.isEmailVerified()) {
+      // Never confirmed: the newest sign-up wins, and only its link works.
+      existing.name = name;
+      existing.passwordHash = await bcrypt.hash(password, 12);
+      markPasswordChanged(existing);
+      await sendVerifyEmail(existing);
+    } else {
+      await sendMail({ to: existing.email, ...accountExistsEmail({ name: existing.name }) });
+    }
   } catch (err) {
-    console.error("Confirmation email failed:", err.message);
+    console.error("Sign-up email failed:", err.message);
   }
-  res.status(201).json(session(user));
 }));
 
 router.post("/signin", limiter, ready, asyncHandler(async (req, res) => {
@@ -82,6 +113,16 @@ router.post("/signin", limiter, ready, asyncHandler(async (req, res) => {
   }
   signinGuard.clear(email);
   if (user.status !== "active") throw new HttpError(403, "This account is blocked.", "blocked");
+  if (!user.isEmailVerified()) {
+    // The password was right, so saying this gives nothing away. A fresh link goes out at most every 2 minutes.
+    let sent = false;
+    if (canSendSignupMail(email)) {
+      try { sent = await sendVerifyEmail(user); } catch (err) { console.error("Confirmation email failed:", err.message); }
+    }
+    throw new HttpError(403, sent
+      ? `Please confirm your email first. We've just sent a new link to ${user.email}. It works for ${VERIFY_HOURS} hours, so check your spam folder too.`
+      : `Please confirm your email first. Use the link we emailed to ${user.email}, and check your spam folder too.`, "unverified");
+  }
   user.lastLoginAt = new Date();
   await user.save();
   await applyAdminList(user);
@@ -120,10 +161,7 @@ router.post("/forgot", resetLimiter, ready, asyncHandler(async (req, res) => {
   if (!EMAIL_RE.test(email)) throw new HttpError(400, "Please enter a valid email.", "invalid");
   // Too many requests for one address are dropped quietly, with the same answer as a sent email.
   const now = Date.now();
-  if (now - (lastReset.get(email) || 0) < RESET_GAP_MS || resetGuard.blocked(email)) return res.json({ ok: true });
-  lastReset.set(email, now);
-  resetGuard.fail(email);
-  for (const [k, t] of lastReset) if (now - t > RESET_GAP_MS) lastReset.delete(k);
+  if (!canSendReset(email)) return res.json({ ok: true });
   // The answer goes out before the email is sent, so it looks and takes the same whether or not the account exists.
   res.json({ ok: true });
   try {

@@ -25,7 +25,7 @@ import { Icon } from '../../shared/icon';
           <button type="button" class="btn btn-primary btn-block btn-lg" (click)="confirm()">Try again</button>
         } @else {
           <h1>This link no longer works</h1>
-          <p class="muted">Confirmation links work once and only for 48 hours. Sign in and send a new one from your account page.</p>
+          <p class="muted">Confirmation links work once and only for 48 hours. Sign in with your email and password and we'll send you a new one.</p>
           @if (auth.isSignedIn()) {
             <a class="btn btn-primary btn-block btn-lg" routerLink="/account">Go to your account</a>
           } @else {
