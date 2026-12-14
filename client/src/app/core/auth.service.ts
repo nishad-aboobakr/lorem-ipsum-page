@@ -1,0 +1,67 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { API_BASE, TOKEN_KEY } from './config';
+import { Session, User } from './models';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private http = inject(HttpClient);
+  private readonly _user = signal<User | null>(null);
+  private loaded: Promise<User | null> | null = null;
+
+  readonly user = this._user.asReadonly();
+  readonly isSignedIn = computed(() => this._user() !== null);
+  readonly isAdmin = computed(() => this._user()?.role === 'admin');
+
+  token(): string | null {
+    try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
+  }
+
+  /** Loads the signed-in user once; later calls reuse the result. */
+  load(): Promise<User | null> {
+    if (!this.loaded) this.loaded = this.fetchMe();
+    return this.loaded;
+  }
+
+  private async fetchMe(): Promise<User | null> {
+    if (!this.token()) return null;
+    try {
+      const { user } = await firstValueFrom(this.http.get<{ user: User }>(`${API_BASE}/api/auth/me`));
+      this._user.set(user);
+      return user;
+    } catch {
+      this.clear();
+      return null;
+    }
+  }
+
+  async signIn(email: string, password: string): Promise<User> {
+    return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/signin`, { email, password })));
+  }
+
+  async signUp(name: string, email: string, password: string): Promise<User> {
+    return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/signup`, { name, email, password })));
+  }
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${API_BASE}/api/auth/password`, { currentPassword, newPassword }));
+  }
+
+  signOut(): void {
+    this.clear();
+  }
+
+  private store(session: Session): User {
+    localStorage.setItem(TOKEN_KEY, session.token);
+    this._user.set(session.user);
+    this.loaded = Promise.resolve(session.user);
+    return session.user;
+  }
+
+  private clear(): void {
+    try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+    this._user.set(null);
+    this.loaded = Promise.resolve(null);
+  }
+}
