@@ -24,7 +24,7 @@ import { errorMessage } from '../core/api-error';
   `,
   styles: `
     .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-    @media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+    @media (min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
     .card span{display:block;color:var(--faint);font-size:13px}
     .card strong{display:block;font-size:30px;letter-spacing:-.03em;margin-top:4px}
   `,
