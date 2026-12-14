@@ -91,7 +91,9 @@ export class AuthService {
     this.loaded = Promise.resolve(user);
   }
 
+  /** Ends the sign-in on the server too, so a copied token stops working, then clears this browser. */
   signOut(): void {
+    if (this.token()) this.http.post(`${API_BASE}/api/auth/signout`, {}).subscribe({ error: () => {} });
     this.clear();
   }
 

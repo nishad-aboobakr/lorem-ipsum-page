@@ -6,7 +6,7 @@ import { mailReady, sendMail } from "../lib/mail.js";
 import { resetPasswordEmail, verifyEmail } from "../lib/mail-templates.js";
 import { User } from "../models/User.js";
 import { HttpError, asyncHandler } from "../middleware/errors.js";
-import { ready, requireAuth, signToken, applyAdminList } from "../middleware/auth.js";
+import { ready, requireAuth, signToken, applyAdminList, revokeToken } from "../middleware/auth.js";
 import { rateLimit, accountGuard } from "../middleware/rateLimit.js";
 
 const router = Router();
@@ -16,6 +16,14 @@ const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
 const RESET_MINUTES = 30;
 const VERIFY_HOURS = 48;
 const verifyLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
+// Sign-ups per address, which also slows anyone checking which emails have accounts.
+const signupLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 10 });
+// Reset emails per address: one every 2 minutes and 5 a day, so nobody can flood an inbox.
+const resetGuard = accountGuard({ windowMs: 24 * 60 * 60 * 1000, max: 5 });
+const lastReset = new Map();
+const RESET_GAP_MS = 2 * 60 * 1000;
+// A real hash to compare against when no account exists, so a wrong email takes as long as a wrong password.
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString("hex"), 12);
 // Wrong passwords are also counted per account, so guessing from many addresses is slowed too.
 const signinGuard = accountGuard({ windowMs: 15 * 60 * 1000, max: 8 });
 
@@ -41,7 +49,7 @@ async function sendVerifyEmail(user) {
   return true;
 }
 
-router.post("/signup", limiter, ready, asyncHandler(async (req, res) => {
+router.post("/signup", signupLimiter, limiter, ready, asyncHandler(async (req, res) => {
   const name = String(req.body?.name || "").trim();
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
@@ -67,7 +75,8 @@ router.post("/signin", limiter, ready, asyncHandler(async (req, res) => {
     throw new HttpError(429, "Too many wrong passwords for this account. Please wait 15 minutes or reset your password.", "account_locked");
   }
   const user = await User.findOne({ email });
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  const passwordOk = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
+  if (!user || !passwordOk) {
     signinGuard.fail(email);
     throw new HttpError(401, "Wrong email or password.", "bad_credentials");
   }
@@ -77,6 +86,12 @@ router.post("/signin", limiter, ready, asyncHandler(async (req, res) => {
   await user.save();
   await applyAdminList(user);
   res.json(session(user));
+}));
+
+// Signs out this device on the server too, not just in the browser.
+router.post("/signout", ready, requireAuth, asyncHandler(async (req, res) => {
+  await revokeToken(req.user.$locals.token);
+  res.json({ ok: true });
 }));
 
 router.get("/me", ready, requireAuth, (req, res) => {
@@ -103,21 +118,26 @@ router.post("/forgot", resetLimiter, ready, asyncHandler(async (req, res) => {
   if (!mailReady()) throw new HttpError(503, "Password reset by email isn't set up yet. Please contact us.", "mail_off");
   const email = String(req.body?.email || "").trim().toLowerCase();
   if (!EMAIL_RE.test(email)) throw new HttpError(400, "Please enter a valid email.", "invalid");
-  const user = await User.findOne({ email, status: "active" });
-  if (user) {
+  // Too many requests for one address are dropped quietly, with the same answer as a sent email.
+  const now = Date.now();
+  if (now - (lastReset.get(email) || 0) < RESET_GAP_MS || resetGuard.blocked(email)) return res.json({ ok: true });
+  lastReset.set(email, now);
+  resetGuard.fail(email);
+  for (const [k, t] of lastReset) if (now - t > RESET_GAP_MS) lastReset.delete(k);
+  // The answer goes out before the email is sent, so it looks and takes the same whether or not the account exists.
+  res.json({ ok: true });
+  try {
+    const user = await User.findOne({ email, status: "active" });
+    if (!user) return;
     const token = crypto.randomBytes(32).toString("hex");
     user.resetTokenHash = hashToken(token);
-    user.resetTokenExpires = new Date(Date.now() + RESET_MINUTES * 60 * 1000);
+    user.resetTokenExpires = new Date(now + RESET_MINUTES * 60 * 1000);
     await user.save();
     const link = `${config.appUrl}/reset-password?token=${token}`;
-    try {
-      await sendMail({ to: user.email, ...resetPasswordEmail({ name: user.name, link, minutes: RESET_MINUTES }) });
-    } catch (err) {
-      console.error("Reset email failed:", err.message);
-      throw new HttpError(502, "We couldn't send the email just now. Please try again in a few minutes.", "mail_failed");
-    }
+    await sendMail({ to: user.email, ...resetPasswordEmail({ name: user.name, link, minutes: RESET_MINUTES }) });
+  } catch (err) {
+    console.error("Reset email failed:", err.message);
   }
-  res.json({ ok: true });
 }));
 
 // Lets the reset page tell at once whether a link still works, before showing the form.

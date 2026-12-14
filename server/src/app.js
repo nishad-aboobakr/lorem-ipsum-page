@@ -1,7 +1,6 @@
 import express from "express";
 import cors from "cors";
-import { config, isConfigured } from "./config.js";
-import { dbReady } from "./db.js";
+import { config } from "./config.js";
 import authRoutes from "./routes/auth.js";
 import adminRoutes from "./routes/admin.js";
 import guideRoutes from "./routes/guides.js";
@@ -9,6 +8,7 @@ import meRoutes from "./routes/me.js";
 import imageRoutes from "./routes/images.js";
 import paymentRoutes, { webhookRouter } from "./routes/payments.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
+import { ready, requireAuth, requireAdmin } from "./middleware/auth.js";
 
 const PRIVATE_IP = /^(::ffff:)?(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^::1$|^f[cd]/i;
 let proxyChecked = false;
@@ -41,7 +41,8 @@ export function createApp() {
   // Razorpay's webhook is signed over the raw body, so it is read before the JSON parser.
   app.use("/api/payments/webhook", webhookRouter);
   // Picture uploads are bigger than other requests, so they get their own body limit first.
-  app.use("/api/admin/images", express.json({ limit: "2.2mb" }));
+  // Only a signed-in admin gets the bigger body limit, so others can't make the server read large bodies.
+  app.use("/api/admin/images", ready, requireAuth, requireAdmin, express.json({ limit: "2.2mb" }));
   app.use(express.json({ limit: "100kb" }));
   // Razorpay posts the in-app-browser redirect from its own page, so that one route skips the origin check.
   app.use("/api/payments/redirect", (req, res, next) => { req.headers.origin = undefined; next(); });
@@ -53,7 +54,8 @@ export function createApp() {
   }));
 
   app.get("/health", (req, res) => {
-    res.json({ ok: true, configured: isConfigured(), db: dbReady() });
+    // Only says the server is up; setup details stay in the logs.
+    res.json({ ok: true });
   });
 
   app.use("/api/auth", authRoutes);
