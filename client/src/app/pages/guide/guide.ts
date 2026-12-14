@@ -7,6 +7,7 @@ import { AuthDialogService } from '../../core/auth-dialog.service';
 import { LibraryService } from '../../core/library.service';
 import { LibraryGuide } from '../../core/models';
 import { errorMessage } from '../../core/api-error';
+import { mediaUrl } from '../../core/config';
 
 @Component({
   selector: 'app-guide',
@@ -36,10 +37,10 @@ import { errorMessage } from '../../core/api-error';
 
         @if (g.locked) {
           <section class="locked">
-            @if (g.posterUrl) { <img [src]="g.posterUrl" alt="" class="poster" /> }
+            @if (g.posterUrl) { <img [src]="media(g.posterUrl)" alt="" class="poster" /> }
             <div>
               <h2>🔒 This guide is for members</h2>
-              <p>Members get the final video{{ g.promptCount ? ', ' + g.promptCount + (g.promptCount === 1 ? ' prompt' : ' prompts') : '' }}{{ g.stepCount ? ' and ' + g.stepCount + (g.stepCount === 1 ? ' step' : ' steps') : '' }} to make it yourself.</p>
+              <p>Members get {{ what(g) }} to make it yourself.</p>
               @if (!auth.isSignedIn()) {
                 <button type="button" class="cta" (click)="dialog.open('signup')">Join copycat.in</button>
                 <p class="small">Already a member? <button type="button" class="link" (click)="dialog.open('signin')">Sign in</button></p>
@@ -49,13 +50,13 @@ import { errorMessage } from '../../core/api-error';
             </div>
           </section>
         } @else {
-          @if (g.media?.videoUrl || g.media?.beforeUrl) {
+          @if (g.posterUrl || g.media?.beforeUrl) {
             <section class="videos">
               @if (g.media?.beforeUrl) {
-                <figure><figcaption>Before</figcaption><video [src]="g.media!.beforeUrl" controls playsinline preload="metadata"></video></figure>
+                <figure><figcaption>Before</figcaption><img [src]="media(g.media!.beforeUrl)" alt="Before" /></figure>
               }
-              @if (g.media?.videoUrl) {
-                <figure><figcaption>Final</figcaption><video [src]="g.media!.videoUrl" [poster]="g.posterUrl || null" controls playsinline preload="metadata"></video></figure>
+              @if (g.posterUrl) {
+                <figure><figcaption>Final</figcaption><img [src]="media(g.posterUrl)" alt="Final" /></figure>
               }
             </section>
           }
@@ -115,7 +116,7 @@ import { errorMessage } from '../../core/api-error';
     .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,280px));gap:16px;margin-top:24px}
     figure{margin:0}
     figcaption{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
-    video{width:100%;aspect-ratio:9/16;background:#000;border-radius:14px}
+    figure img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#111;border-radius:14px}
     .prompt{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
     .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .copy{margin-left:auto;padding:4px 12px;font-size:13px}
@@ -138,6 +139,14 @@ export class GuidePage {
   protected error = signal('');
   protected saving = signal(false);
   protected copied = signal('');
+  protected media = mediaUrl;
+
+  /** "3 prompts and 5 steps", or whichever of the two the guide has. */
+  protected what(g: LibraryGuide): string {
+    const n = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+    const parts = [g.promptCount ? n(g.promptCount, 'prompt') : '', g.stepCount ? n(g.stepCount, 'step') : ''].filter(Boolean);
+    return parts.length ? parts.join(' and ') : 'the prompts and steps';
+  }
 
   constructor() {
     // Reload when the guide changes or the person signs in or out.

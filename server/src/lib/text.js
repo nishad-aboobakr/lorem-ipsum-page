@@ -32,6 +32,14 @@ export function url(value, field) {
   return out;
 }
 
+/** A picture: an uploaded one (/api/images/<id>) or an https link; "" when empty. */
+export function imageRef(value, field) {
+  const out = str(value, field, 2000);
+  if (!out) return "";
+  if (/^\/api\/images\/[a-f0-9]{24}$/.test(out)) return out;
+  return url(out, field);
+}
+
 export function escapeRegex(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

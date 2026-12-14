@@ -1,5 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { GuideInput } from './admin.models';
+import { mediaUrl } from '../core/config';
 
 /** Shows a guide roughly the way a member will see it (phase 5 builds the real page). */
 @Component({
@@ -17,14 +18,12 @@ import { GuideInput } from './admin.models';
 
       <div class="videos">
         @if (g.media.beforeUrl) {
-          <figure><figcaption>Starting clip</figcaption><video [src]="g.media.beforeUrl" controls playsinline preload="metadata"></video></figure>
+          <figure><figcaption>Before</figcaption><img [src]="media(g.media.beforeUrl)" alt="Before" /></figure>
         }
-        @if (g.media.videoUrl) {
-          <figure><figcaption>Final video</figcaption>
-            <video [src]="g.media.videoUrl" [poster]="g.media.posterUrl || null" controls playsinline preload="metadata"></video>
-          </figure>
+        @if (g.media.posterUrl) {
+          <figure><figcaption>Final</figcaption><img [src]="media(g.media.posterUrl)" alt="Final" /></figure>
         } @else {
-          <p class="missing">No final video yet.</p>
+          <p class="missing">No thumbnail yet.</p>
         }
       </div>
 
@@ -65,7 +64,7 @@ import { GuideInput } from './admin.models';
     .videos{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
     figure{margin:0;flex:1;min-width:200px;max-width:320px}
     figcaption{font-size:13px;font-weight:600;color:var(--faint);margin-bottom:6px}
-    video{width:100%;aspect-ratio:9/16;background:#111;border-radius:12px;object-fit:cover}
+    img{display:block;width:100%;aspect-ratio:9/16;background:#111;border-radius:12px;object-fit:cover}
     .missing{color:var(--red);font-size:14px}
     h2{font-size:20px;letter-spacing:-.02em;margin:24px 0 10px}
     .prompt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -82,6 +81,7 @@ export class GuidePreview {
   readonly guide = input.required<GuideInput>();
   readonly categoryName = input('');
   protected copied = signal<number | null>(null);
+  protected media = mediaUrl;
 
   async copy(text: string, index: number): Promise<void> {
     try {

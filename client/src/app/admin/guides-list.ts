@@ -50,7 +50,7 @@ import { errorMessage } from '../core/api-error';
               <span class="title">{{ g.title }}</span>
               <span class="meta">
                 {{ g.category?.name || 'No category' }} · {{ g.stepCount }} steps · {{ g.promptCount }} prompts
-                @if (!g.hasVideo) { · <em>no video yet</em> }
+                @if (!g.hasThumbnail) { · <em>no thumbnail yet</em> }
               </span>
               <span class="side">
                 <span class="badge" [class.live]="g.status === 'published'">{{ g.status === 'published' ? 'Published' : 'Draft' }}</span>

@@ -3,7 +3,8 @@ import mongoose from "mongoose";
 import { Guide } from "../models/Guide.js";
 import { Category } from "../models/Category.js";
 import { asyncHandler, HttpError } from "../middleware/errors.js";
-import { escapeRegex, slugify, str, url } from "../lib/text.js";
+import { escapeRegex, imageRef, slugify, str } from "../lib/text.js";
+import { Image, IMAGE_PATH_RE } from "../models/Image.js";
 
 const router = Router();
 const MAX_ITEMS = 50;
@@ -54,6 +55,18 @@ function steps(value) {
   });
 }
 
+const mediaRefs = (guide) => [guide.media?.posterUrl, guide.media?.beforeUrl].filter(Boolean);
+
+/** Deletes uploaded pictures from the list that no guide uses any more. */
+async function dropUnusedImages(paths) {
+  for (const path of new Set(paths)) {
+    const m = IMAGE_PATH_RE.exec(path || "");
+    if (!m) continue;
+    const used = await Guide.exists({ $or: [{ "media.posterUrl": path }, { "media.beforeUrl": path }] });
+    if (!used) await Image.deleteOne({ _id: m[1] });
+  }
+}
+
 /** Copies the editable fields from a request body onto a guide. */
 async function applyBody(guide, body = {}) {
   if (body.title !== undefined) {
@@ -84,9 +97,8 @@ async function applyBody(guide, body = {}) {
   }
   if (body.media !== undefined) {
     guide.media = {
-      videoUrl: url(body.media?.videoUrl, "Final video link"),
-      beforeUrl: url(body.media?.beforeUrl, "Starting clip link"),
-      posterUrl: url(body.media?.posterUrl, "Cover image link"),
+      posterUrl: imageRef(body.media?.posterUrl, "Thumbnail"),
+      beforeUrl: imageRef(body.media?.beforeUrl, "Before picture"),
     };
   }
   if (body.prompts !== undefined) guide.prompts = prompts(body.prompts);
@@ -123,6 +135,7 @@ router.get("/:id", asyncHandler(async (req, res) => {
 
 router.patch("/:id", asyncHandler(async (req, res) => {
   const guide = await findGuide(req.params.id);
+  const before = mediaRefs(guide);
   await applyBody(guide, req.body);
   if (guide.status === "published") {
     const problems = guide.publishProblems();
@@ -130,6 +143,7 @@ router.patch("/:id", asyncHandler(async (req, res) => {
   }
   guide.updatedBy = req.user._id;
   await guide.save();
+  await dropUnusedImages(before.filter((p) => !mediaRefs(guide).includes(p)));
   await guide.populate("category", "name slug");
   res.json({ guide: guide.toAdmin() });
 }));
@@ -155,7 +169,9 @@ router.post("/:id/unpublish", asyncHandler(async (req, res) => {
 
 router.delete("/:id", asyncHandler(async (req, res) => {
   const guide = await findGuide(req.params.id);
+  const refs = mediaRefs(guide);
   await guide.deleteOne();
+  await dropUnusedImages(refs);
   res.json({ ok: true });
 }));
 

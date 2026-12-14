@@ -93,6 +93,11 @@ export class AdminService {
     await firstValueFrom(this.http.delete(`${BASE}/categories/${id}`));
   }
 
+  // Pictures
+  uploadImage(data: string, width: number, height: number): Promise<{ url: string; size: number }> {
+    return firstValueFrom(this.http.post<{ url: string; size: number }>(`${BASE}/images`, { data, width, height }));
+  }
+
   // Members
   members(query: MemberQuery = {}): Promise<{ members: Member[]; total: number }> {
     return firstValueFrom(this.http.get<{ members: Member[]; total: number }>(`${BASE}/members`, { params: toParams(query) }));

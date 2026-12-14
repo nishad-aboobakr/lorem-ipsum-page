@@ -17,7 +17,7 @@ export interface GuideListItem {
   access: GuideAccess;
   status: GuideStatus;
   publishedAt: string | null;
-  hasVideo: boolean;
+  hasThumbnail: boolean;
   promptCount: number;
   stepCount: number;
   updatedAt: string;
@@ -38,9 +38,10 @@ export interface GuideStep {
 }
 
 export interface GuideMedia {
-  videoUrl: string;
-  beforeUrl: string;
+  /** The final video's thumbnail: /api/images/<id> or an https link. */
   posterUrl: string;
+  /** Optional picture of the starting clip. */
+  beforeUrl: string;
 }
 
 export interface Guide {

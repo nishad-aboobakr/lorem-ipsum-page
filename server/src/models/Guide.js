@@ -29,11 +29,11 @@ const guideSchema = new mongoose.Schema(
     access: { type: String, enum: ["free", "members"], default: "members" },
     status: { type: String, enum: ["draft", "published"], default: "draft" },
     publishedAt: { type: Date, default: null },
-    // Links for now; phase 4 swaps these for uploads to the video host.
+    // Pictures only, no video files: posterUrl is the final video's thumbnail,
+    // beforeUrl an optional picture of the starting clip. Each is /api/images/<id> or an https link.
     media: {
-      videoUrl: { type: String, default: "" },
-      beforeUrl: { type: String, default: "" },
       posterUrl: { type: String, default: "" },
+      beforeUrl: { type: String, default: "" },
     },
     prompts: { type: [promptSchema], default: [] },
     steps: { type: [stepSchema], default: [] },
@@ -50,7 +50,7 @@ guideSchema.index({ category: 1, status: 1 });
 guideSchema.methods.publishProblems = function publishProblems() {
   const problems = [];
   if (!this.title) problems.push("Add a title.");
-  if (!this.media?.videoUrl) problems.push("Add the final video.");
+  if (!this.media?.posterUrl) problems.push("Add the thumbnail.");
   if (!this.steps?.length) problems.push("Add at least one step.");
   return problems;
 };
@@ -68,7 +68,7 @@ guideSchema.methods.toAdmin = function toAdmin() {
     access: this.access,
     status: this.status,
     publishedAt: this.publishedAt,
-    media: { videoUrl: this.media?.videoUrl || "", beforeUrl: this.media?.beforeUrl || "", posterUrl: this.media?.posterUrl || "" },
+    media: { posterUrl: this.media?.posterUrl || "", beforeUrl: this.media?.beforeUrl || "" },
     prompts: this.prompts.map((p) => ({ id: p._id.toString(), label: p.label, tool: p.tool, text: p.text })),
     steps: this.steps.map((s) => ({ id: s._id.toString(), title: s.title, body: s.body, tool: s.tool })),
     createdAt: this.createdAt,
@@ -86,14 +86,14 @@ guideSchema.methods.toListItem = function toListItem() {
     access: this.access,
     status: this.status,
     publishedAt: this.publishedAt,
-    hasVideo: Boolean(this.media?.videoUrl),
+    hasThumbnail: Boolean(this.media?.posterUrl),
     promptCount: this.prompts.length,
     stepCount: this.steps.length,
     updatedAt: this.updatedAt,
   };
 };
 
-/** A guide as the member side sees it. Locked guides leave out the video, prompts and steps. */
+/** A guide as the member side sees it. Locked guides leave out the before picture, prompts and steps. */
 guideSchema.methods.toMember = function toMember(user, { full = false } = {}) {
   const cat = this.category;
   const locked = this.access === "members" && !user?.hasActiveAccess();
@@ -115,7 +115,7 @@ guideSchema.methods.toMember = function toMember(user, { full = false } = {}) {
   if (full) {
     out.tags = this.tags;
     if (!locked) {
-      out.media = { videoUrl: this.media?.videoUrl || "", beforeUrl: this.media?.beforeUrl || "" };
+      out.media = { beforeUrl: this.media?.beforeUrl || "" };
       out.prompts = this.prompts.map((p) => ({ id: p._id.toString(), label: p.label, tool: p.tool, text: p.text }));
       out.steps = this.steps.map((s) => ({ id: s._id.toString(), title: s.title, body: s.body, tool: s.tool }));
     }

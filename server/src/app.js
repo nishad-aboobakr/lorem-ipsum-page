@@ -6,12 +6,15 @@ import authRoutes from "./routes/auth.js";
 import adminRoutes from "./routes/admin.js";
 import guideRoutes from "./routes/guides.js";
 import meRoutes from "./routes/me.js";
+import imageRoutes from "./routes/images.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
 
 export function createApp() {
   const app = express();
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
+  // Picture uploads are bigger than other requests, so they get their own body limit first.
+  app.use("/api/admin/images", express.json({ limit: "2.2mb" }));
   app.use(express.json({ limit: "100kb" }));
   app.use(cors({
     origin(origin, cb) {
@@ -27,6 +30,7 @@ export function createApp() {
   app.use("/api/auth", authRoutes);
   app.use("/api/admin", adminRoutes);
   app.use("/api/me", meRoutes);
+  app.use("/api/images", imageRoutes);
   app.use("/api", guideRoutes);
 
   app.use(notFound);

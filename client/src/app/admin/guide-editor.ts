@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AdminService } from './admin.service';
 import { Category, Guide, GuideInput, GuidePrompt, GuideStep } from './admin.models';
 import { GuidePreview } from './guide-preview';
+import { ImagePicker } from './image-picker';
 import { errorMessage } from '../core/api-error';
 
 function emptyDraft(): GuideInput {
@@ -14,7 +15,7 @@ function emptyDraft(): GuideInput {
     tags: [],
     tools: [],
     access: 'members',
-    media: { videoUrl: '', beforeUrl: '', posterUrl: '' },
+    media: { posterUrl: '', beforeUrl: '' },
     prompts: [],
     steps: [],
   };
@@ -29,7 +30,7 @@ function toDraft(g: Guide): GuideInput {
     tags: [...g.tags],
     tools: [...g.tools],
     access: g.access,
-    media: { ...g.media },
+    media: { posterUrl: g.media.posterUrl, beforeUrl: g.media.beforeUrl },
     prompts: g.prompts.map((p) => ({ ...p })),
     steps: g.steps.map((s) => ({ ...s })),
   };
@@ -39,7 +40,7 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
 
 @Component({
   selector: 'app-guide-editor',
-  imports: [FormsModule, RouterLink, GuidePreview],
+  imports: [FormsModule, RouterLink, GuidePreview, ImagePicker],
   template: `
     <a routerLink="/admin/guides" class="back">← All guides</a>
 
@@ -121,14 +122,12 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
           </section>
 
           <section class="card">
-            <h2>Video</h2>
-            <p class="hint">Paste links for now. Uploading straight from here comes once the video host is picked.</p>
-            <label for="videoUrl">Final video link</label>
-            <input id="videoUrl" name="videoUrl" type="url" [(ngModel)]="draft.media.videoUrl" placeholder="https://" />
-            <label for="beforeUrl">Starting clip link (optional)</label>
-            <input id="beforeUrl" name="beforeUrl" type="url" [(ngModel)]="draft.media.beforeUrl" placeholder="https://" />
-            <label for="posterUrl">Cover image link (optional)</label>
-            <input id="posterUrl" name="posterUrl" type="url" [(ngModel)]="draft.media.posterUrl" placeholder="https://" />
+            <h2>Pictures</h2>
+            <p class="hint">No video files: a thumbnail of the final video is enough. Pictures are shrunk before upload.</p>
+            <app-image-picker label="Thumbnail" hint="A frame from the final video. Needed to publish."
+              [(value)]="draft.media.posterUrl" (valueChange)="touch()" />
+            <app-image-picker label="Before picture (optional)" hint="A frame from the starting clip, shown to members only."
+              [(value)]="draft.media.beforeUrl" (valueChange)="touch()" />
           </section>
 
           <section class="card">

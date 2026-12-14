@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LibraryGuide } from '../core/models';
+import { mediaUrl } from '../core/config';
 
 const PALETTE: [string, string][] = [
   ['#1f2937', '#0b0b0b'], ['#c2410c', '#431407'], ['#1d4ed8', '#0c1a4b'], ['#047857', '#022c22'],
@@ -38,7 +39,7 @@ export class GuideCard {
   protected background = computed(() => {
     const g = this.guide();
     const shade = 'linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.7))';
-    if (g.posterUrl) return `${shade}, url("${g.posterUrl.replace(/"/g, '%22')}") center/cover`;
+    if (g.posterUrl) return `${shade}, url("${mediaUrl(g.posterUrl).replace(/"/g, '%22')}") center/cover`;
     let hash = 0;
     for (const ch of g.slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
     const [a, b] = PALETTE[hash % PALETTE.length];

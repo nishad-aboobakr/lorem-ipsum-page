@@ -6,12 +6,14 @@ import { Guide } from "../models/Guide.js";
 import guideRoutes from "./adminGuides.js";
 import categoryRoutes from "./adminCategories.js";
 import memberRoutes from "./adminMembers.js";
+import imageRoutes from "./adminImages.js";
 
 const router = Router();
 router.use(ready, requireAuth, requireAdmin);
 router.use("/guides", guideRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/members", memberRoutes);
+router.use("/images", imageRoutes);
 
 router.get("/stats", asyncHandler(async (req, res) => {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
