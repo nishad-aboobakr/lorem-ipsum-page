@@ -1,0 +1,99 @@
+import { config } from "../config.js";
+
+// Branded email layout. Table-based with inline styles so it holds up in Gmail,
+// Outlook, Apple Mail and phone mail apps.
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const BRAND = "#e11d2e";
+
+function button(href, label) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px">
+  <tr><td align="center" bgcolor="${BRAND}" style="border-radius:10px">
+    <a href="${esc(href)}" target="_blank" style="display:inline-block;padding:14px 28px;font:600 15px/1 ${FONT};color:#ffffff;text-decoration:none;border-radius:10px">${esc(label)}</a>
+  </td></tr></table>`;
+}
+
+/**
+ * layout({ preheader, heading, paragraphs, action: { href, label }, note, reason })
+ * paragraphs and note are plain text; everything is escaped here.
+ */
+export function layout({ preheader = "", heading, paragraphs = [], action, note, reason }) {
+  const app = config.appUrl;
+  const host = app.replace(/^https?:\/\//, "");
+  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font:400 15px/1.6 ${FONT};color:#475467">${esc(p)}</p>`).join("");
+  const cta = action ? button(action.href, action.label) : "";
+  const fallback = action
+    ? `<p style="margin:20px 0 0;font:400 13px/1.6 ${FONT};color:#667085">Button not working? Copy this link into your browser:<br><a href="${esc(action.href)}" style="color:${BRAND};word-break:break-all">${esc(action.href)}</a></p>`
+    : "";
+  const noteHtml = note
+    ? `<tr><td class="px" style="padding:0 40px 32px"><div style="border-top:1px solid #eaecf0;padding-top:20px;font:400 13px/1.6 ${FONT};color:#667085">${esc(note)}</div></td></tr>`
+    : "";
+
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(heading)}</title><style>@media (max-width:480px){.px{padding-left:24px!important;padding-right:24px!important}.pt{padding-top:28px!important}h1{font-size:22px!important}}</style></head>
+<body style="margin:0;padding:0;background:#f4f5f7;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(preheader)}&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f5f7">
+<tr><td align="center" style="padding:32px 12px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
+    <tr><td style="padding:0 4px 20px">
+      <a href="${esc(app)}" target="_blank" style="text-decoration:none">
+        <img src="${esc(app)}/apple-touch-icon.png" width="32" height="32" alt="" style="vertical-align:middle;border:0;border-radius:8px">
+        <span style="vertical-align:middle;margin-left:8px;font:800 18px/1 ${FONT};letter-spacing:-.02em;color:#101828">copycat<span style="color:${BRAND}">.video</span></span>
+      </a>
+    </td></tr>
+    <tr><td bgcolor="#ffffff" style="border:1px solid #eaecf0;border-radius:16px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td style="height:4px;line-height:4px;font-size:0;background:${BRAND};border-radius:16px 16px 0 0">&nbsp;</td></tr>
+        <tr><td class="px pt" style="padding:36px 40px 8px">
+          <h1 style="margin:0 0 16px;font:800 24px/1.25 ${FONT};letter-spacing:-.02em;color:#101828">${esc(heading)}</h1>
+          ${body}${cta}${fallback}
+        </td></tr>
+        <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
+        ${noteHtml}
+      </table>
+    </td></tr>
+    <tr><td style="padding:24px 8px 0;font:400 12px/1.6 ${FONT};color:#98a2b3;text-align:center">
+      ${reason ? `${esc(reason)}<br>` : ""}
+      <a href="${esc(app)}" style="color:#667085;text-decoration:none">${esc(host)}</a>
+      &nbsp;·&nbsp;<a href="${esc(app)}/privacy" style="color:#667085;text-decoration:none">Privacy</a>
+      &nbsp;·&nbsp;<a href="${esc(app)}/terms" style="color:#667085;text-decoration:none">Terms</a><br>
+      © ${new Date().getFullYear()} copycat.video
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body></html>`;
+}
+
+/** Plain-text twin for mail apps that don't show HTML. */
+export function plain({ heading, paragraphs = [], action, note, reason }) {
+  const parts = [heading, "", ...paragraphs.flatMap((p) => [p, ""])];
+  if (action) parts.push(`${action.label}: ${action.href}`, "");
+  if (note) parts.push(note, "");
+  parts.push("—", "copycat.video");
+  if (reason) parts.push(reason);
+  return parts.join("\n");
+}
+
+export function resetPasswordEmail({ name, link, minutes }) {
+  const first = String(name || "").trim().split(/\s+/)[0] || "there";
+  const content = {
+    preheader: `Your reset link works for ${minutes} minutes.`,
+    heading: "Reset your password",
+    paragraphs: [
+      `Hi ${first},`,
+      `We got a request to reset the password for your copycat.video account. Tap the button below to choose a new one. The link works for ${minutes} minutes and can be used once.`,
+    ],
+    action: { href: link, label: "Set a new password" },
+    note: "Didn't ask for this? You can ignore this email. Your password stays the same until you use the link.",
+    reason: "You're getting this because a password reset was requested for your account.",
+  };
+  return {
+    subject: "Reset your copycat.video password",
+    html: layout(content),
+    text: plain(content),
+  };
+}

@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { config } from "../config.js";
 import { mailReady, sendMail } from "../lib/mail.js";
+import { resetPasswordEmail } from "../lib/mail-templates.js";
 import { User } from "../models/User.js";
 import { HttpError, asyncHandler } from "../middleware/errors.js";
 import { ready, requireAuth, signToken, applyAdminList } from "../middleware/auth.js";
@@ -79,12 +80,7 @@ router.post("/forgot", resetLimiter, ready, asyncHandler(async (req, res) => {
     await user.save();
     const link = `${config.appUrl}/reset-password?token=${token}`;
     try {
-      await sendMail({
-        to: user.email,
-        subject: "Reset your copycat.video password",
-        text: `Hi ${user.name},\n\nUse this link to set a new password. It works for ${RESET_MINUTES} minutes:\n${link}\n\nIf you didn't ask for this, you can ignore this email.`,
-        html: `<p>Hi ${escapeHtml(user.name)},</p><p>Use this link to set a new password. It works for ${RESET_MINUTES} minutes.</p><p><a href="${link}">Set a new password</a></p><p>If you didn't ask for this, you can ignore this email.</p>`,
-      });
+      await sendMail({ to: user.email, ...resetPasswordEmail({ name: user.name, link, minutes: RESET_MINUTES }) });
     } catch (err) {
       console.error("Reset email failed:", err.message);
       throw new HttpError(502, "We couldn't send the email just now. Please try again in a few minutes.", "mail_failed");
@@ -111,9 +107,5 @@ router.post("/reset", limiter, ready, asyncHandler(async (req, res) => {
   await applyAdminList(user);
   res.json(session(user));
 }));
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
 
 export default router;
