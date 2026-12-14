@@ -24,7 +24,7 @@ import { Logo } from './logo';
           <a href="#">Refund policy</a>
         </nav>
       </div>
-      <div class="container bottom">© 2026 copycat.in. All rights reserved.</div>
+      <div class="container bottom">© 2026 copycat.video. All rights reserved.</div>
     </footer>
   `,
   styles: `

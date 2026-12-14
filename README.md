@@ -1,4 +1,4 @@
-# copycat.in
+# copycat.video
 
 Members' library of AI-edited video guides: the video, the prompts and the steps.
 

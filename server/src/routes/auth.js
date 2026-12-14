@@ -81,7 +81,7 @@ router.post("/forgot", resetLimiter, ready, asyncHandler(async (req, res) => {
     try {
       await sendMail({
         to: user.email,
-        subject: "Reset your copycat.in password",
+        subject: "Reset your copycat.video password",
         text: `Hi ${user.name},\n\nUse this link to set a new password. It works for ${RESET_MINUTES} minutes:\n${link}\n\nIf you didn't ask for this, you can ignore this email.`,
         html: `<p>Hi ${escapeHtml(user.name)},</p><p>Use this link to set a new password. It works for ${RESET_MINUTES} minutes.</p><p><a href="${link}">Set a new password</a></p><p>If you didn't ask for this, you can ignore this email.</p>`,
       });

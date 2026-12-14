@@ -202,7 +202,7 @@ export class GuidePage {
     try {
       const g = await this.library.guide(slug);
       this.guide.set(g);
-      this.title.setTitle(`${g.title} · copycat.in`);
+      this.title.setTitle(`${g.title} · copycat.video`);
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 404) this.notFound.set(true);
       else this.error.set(errorMessage(err));

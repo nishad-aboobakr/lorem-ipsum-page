@@ -11,12 +11,12 @@ export const ADMIN_ROUTES: Routes = [
     path: '',
     component: AdminShell,
     children: [
-      { path: '', component: AdminOverview, title: 'Admin · copycat.in' },
-      { path: 'guides', component: AdminGuides, title: 'Guides · Admin · copycat.in' },
-      { path: 'guides/new', component: GuideEditor, title: 'New guide · Admin · copycat.in' },
-      { path: 'guides/:id', component: GuideEditor, title: 'Edit guide · Admin · copycat.in' },
-      { path: 'categories', component: AdminCategories, title: 'Categories · Admin · copycat.in' },
-      { path: 'members', component: AdminMembers, title: 'Members · Admin · copycat.in' },
+      { path: '', component: AdminOverview, title: 'Admin · copycat.video' },
+      { path: 'guides', component: AdminGuides, title: 'Guides · Admin · copycat.video' },
+      { path: 'guides/new', component: GuideEditor, title: 'New guide · Admin · copycat.video' },
+      { path: 'guides/:id', component: GuideEditor, title: 'Edit guide · Admin · copycat.video' },
+      { path: 'categories', component: AdminCategories, title: 'Categories · Admin · copycat.video' },
+      { path: 'members', component: AdminMembers, title: 'Members · Admin · copycat.video' },
     ],
   },
 ];

@@ -5,9 +5,9 @@ import { RouterLink } from '@angular/router';
   selector: 'app-logo',
   imports: [RouterLink],
   template: `
-    <a [routerLink]="link()" class="logo" [class.inv]="invert()" aria-label="copycat.in home">
+    <a [routerLink]="link()" class="logo" [class.inv]="invert()" aria-label="copycat.video home">
       <span class="mark"><span class="play"></span></span>
-      <span>copycat<span class="dot">.in</span></span>
+      <span>copycat<span class="dot">.video</span></span>
     </a>
   `,
   styles: `

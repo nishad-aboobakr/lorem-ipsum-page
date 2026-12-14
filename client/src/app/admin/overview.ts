@@ -14,7 +14,7 @@ import { Icon } from '../shared/icon';
     <div class="page-head">
       <div>
         <h1 class="page-title">Welcome back{{ firstName() ? ', ' + firstName() : '' }}</h1>
-        <p class="sub">Here's how copycat.in is doing today.</p>
+        <p class="sub">Here's how copycat.video is doing today.</p>
       </div>
       <div class="actions">
         <a routerLink="/admin/members" class="btn btn-secondary"><app-icon name="users" [size]="16" />Members</a>

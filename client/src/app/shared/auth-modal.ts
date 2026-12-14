@@ -73,7 +73,7 @@ import { Icon } from './icon';
               <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="busy()">{{ label() }}</button>
             </form>
             <p class="foot">
-              @if (mode === 'signin') { New to copycat.in? <button type="button" class="link" (click)="switch('signup')">Create an account</button> }
+              @if (mode === 'signin') { New to copycat.video? <button type="button" class="link" (click)="switch('signup')">Create an account</button> }
               @else { Already have an account? <button type="button" class="link" (click)="switch('signin')">Sign in</button> }
             </p>
           }
