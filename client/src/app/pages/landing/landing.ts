@@ -36,26 +36,26 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
         </div>
 
         <div class="mock" aria-hidden="true">
-          <div class="cover" [style.background]="grad(stack[0])">
+          <div class="cover light">
             <span class="tag">Guide</span>
             <svg class="how" viewBox="0 0 160 170" role="img" aria-label="How?">
               <defs>
                 <radialGradient id="how-glow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0" stop-color="#e11d2e" stop-opacity=".6" />
-                  <stop offset="1" stop-color="#e11d2e" stop-opacity="0" />
+                  <stop offset="0" stop-color="#ffe1e4" stop-opacity="1" />
+                  <stop offset="1" stop-color="#ffe1e4" stop-opacity="0" />
                 </radialGradient>
               </defs>
               <circle cx="80" cy="84" r="84" fill="url(#how-glow)" />
-              <circle cx="80" cy="84" r="62" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="3 6" />
-              <text x="80" y="82" text-anchor="middle" font-size="58" font-weight="900" letter-spacing="-3" fill="#fff">HOW</text>
-              <circle cx="52" cy="128" r="5" fill="#fff" fill-opacity=".9" />
-              <circle cx="68" cy="128" r="5" fill="#fff" fill-opacity=".9" />
+              <circle cx="80" cy="84" r="62" fill="#fff" stroke="#e11d2e" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 6" />
+              <text x="80" y="82" text-anchor="middle" font-size="58" font-weight="900" letter-spacing="-3" fill="#e11d2e">HOW</text>
+              <circle cx="52" cy="128" r="5" fill="#e11d2e" fill-opacity=".45" />
+              <circle cx="68" cy="128" r="5" fill="#e11d2e" fill-opacity=".7" />
               <text x="98" y="134" text-anchor="middle" font-size="64" font-weight="900" fill="#e11d2e" transform="rotate(10 98 112)">?</text>
-              <path d="M22 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff" fill-opacity=".9" />
-              <path d="M138 112l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e11d2e" />
-              <path d="M134 22l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fff" fill-opacity=".7" />
+              <path d="M22 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#e11d2e" />
+              <path d="M138 112l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e11d2e" fill-opacity=".6" />
+              <path d="M134 22l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#e11d2e" fill-opacity=".4" />
               <g transform="translate(118 132) rotate(-16)">
-                <path d="M0 0v24l6.5-6.5 5.5 11 4.5-2.2-5.5-11h9z" fill="#fff" stroke="#101828" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="M0 0v24l6.5-6.5 5.5 11 4.5-2.2-5.5-11h9z" fill="#fff" stroke="#e11d2e" stroke-width="1.8" stroke-linejoin="round" />
               </g>
             </svg>
             <span class="ttl">{{ stack[0].title[0] }}<br />{{ stack[0].title[1] }}</span>
@@ -172,6 +172,8 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
     .mock{display:grid;grid-template-columns:.9fr 1fr;gap:14px;max-width:480px;width:100%;margin:0 auto;padding:16px;border-radius:24px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-lg)}
     .cover,.sample{aspect-ratio:9/16;border-radius:14px;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
     .tag{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
+    .cover.light{background:linear-gradient(165deg,#fff 0%,#fff 45%,#fff1f2 100%);border:1px solid var(--brand-100);color:var(--brand)}
+    .cover.light .tag{background:var(--brand);border-color:var(--brand);color:#fff}
     .how{width:100%;height:auto;display:block;margin:auto 0;overflow:visible}
     .ttl{font-size:clamp(15px,2.2vw,20px);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-transform:uppercase}
     .side{display:flex;flex-direction:column;gap:12px}
