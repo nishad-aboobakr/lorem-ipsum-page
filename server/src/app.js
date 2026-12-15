@@ -24,9 +24,9 @@ function proxyCheck(req, res, next) {
 
 export function createApp() {
   const app = express();
-  // Requests reach the app through three proxies on Render (Cloudflare and Render's own),
-  // so the visitor's address is the third from the end. With 1, every visitor shared one address.
-  app.set("trust proxy", 3);
+  // On Render, requests pass three proxies (Cloudflare and Render's own), so the visitor's address
+  // is the third from the end. On the AWS server only Caddy sits in front, so TRUST_PROXY is 1 there.
+  app.set("trust proxy", Number(process.env.TRUST_PROXY || 3));
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     res.set({
