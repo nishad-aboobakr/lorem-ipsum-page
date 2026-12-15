@@ -1,4 +1,4 @@
-export const API_BASE = 'https://copycat-backend-hu8k.onrender.com';
+export const API_BASE = 'https://api.copycat.video';
 export const TOKEN_KEY = 'copycat_token';
 
 /** Pictures uploaded to the API are stored as /api/images/<id>; links to other sites pass through. */
