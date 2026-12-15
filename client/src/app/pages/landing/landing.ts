@@ -38,14 +38,25 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
         <div class="mock" aria-hidden="true">
           <div class="cover light">
             <span class="tag">Guide</span>
-            <svg class="how" viewBox="0 0 160 160" role="img" aria-label="How is it made?">
-              <rect x="62" y="10" width="36" height="36" rx="10" fill="#e11d2e" />
-              <path d="M75 20.5v15l12-7.5z" fill="#fff" />
-              <text x="80" y="98" text-anchor="middle" font-size="46" font-weight="800" letter-spacing="-2"><tspan fill="#101828">HOW</tspan><tspan fill="#e11d2e">?</tspan></text>
-              <rect x="24" y="130" width="34" height="5" rx="2.5" fill="#e11d2e" />
-              <rect x="63" y="130" width="34" height="5" rx="2.5" fill="#f4a3aa" />
-              <rect x="102" y="130" width="34" height="5" rx="2.5" fill="#ffe1e4" />
-              <text y="151" font-size="8" font-weight="600" fill="#667085" text-anchor="middle"><tspan x="41">Prompt</tspan><tspan x="80">Edit</tspan><tspan x="119">Export</tspan></text>
+            <svg class="how" viewBox="0 0 160 240" role="img" aria-label="How is it made?">
+              <defs>
+                <radialGradient id="how-leak" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#e11d2e" stop-opacity=".16" />
+                  <stop offset="1" stop-color="#e11d2e" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="80" cy="122" rx="100" ry="52" transform="rotate(-24 80 122)" fill="url(#how-leak)" />
+              <g fill="none" stroke="#e11d2e" stroke-width="2" stroke-linecap="round">
+                <path d="M6 20V6h14" /><path d="M140 6h14v14" /><path d="M154 220v14h-14" /><path d="M20 234H6v-14" />
+              </g>
+              <circle cx="20" cy="24" r="3" fill="#e11d2e" />
+              <text x="27" y="27" font-size="8" font-weight="700" letter-spacing="1" fill="#e11d2e">REC</text>
+              <text x="140" y="27" text-anchor="end" font-size="8" font-weight="600" fill="#667085" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">00:12:04</text>
+              <text x="80" y="132" text-anchor="middle" font-size="48" font-weight="800" letter-spacing="-2"><tspan fill="#101828">HOW</tspan><tspan fill="#e11d2e">?</tspan></text>
+              <text x="80" y="152" text-anchor="middle" font-size="7" font-weight="600" letter-spacing="2.5" fill="#98a2b3">SCENE 01 · TAKE 03</text>
+              <line x1="20" y1="210" x2="140" y2="210" stroke="#e4e7ec" stroke-width="3" stroke-linecap="round" />
+              <line x1="20" y1="210" x2="96" y2="210" stroke="#e11d2e" stroke-width="3" stroke-linecap="round" />
+              <circle cx="96" cy="210" r="5" fill="#fff" stroke="#e11d2e" stroke-width="2" />
             </svg>
             <span class="ttl">{{ stack[0].title[0] }}<br />{{ stack[0].title[1] }}</span>
           </div>
