@@ -24,6 +24,6 @@ export class App {
       filter((e) => e instanceof NavigationEnd),
       map((e) => (e as NavigationEnd).urlAfterRedirects.startsWith('/admin')),
     ),
-    { initialValue: location.pathname.startsWith('/admin') },
+    { initialValue: typeof location !== 'undefined' && location.pathname.startsWith('/admin') },
   );
 }

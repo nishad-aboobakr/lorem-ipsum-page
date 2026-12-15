@@ -9,6 +9,7 @@ import { errorMessage } from '../../core/api-error';
 import { GuideCard } from '../../shared/guide-card';
 import { PLACEHOLDER_GUIDES } from './guides.data';
 import { Icon } from '../../shared/icon';
+import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
 
 @Component({
   selector: 'app-home',
@@ -126,11 +127,34 @@ export class Home implements OnInit {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private ready = false;
 
+  private seo = inject(SeoService);
+
   constructor() {
+    this.describe([]);
     // Sign in or out changes which guides are locked, so reload the list.
     effect(() => {
       this.auth.user()?.id;
       untracked(() => { if (this.ready) void this.load(); });
+    });
+  }
+
+  /** Page details for crawlers, with the guides listed when they've loaded. */
+  private describe(guides: LibraryGuide[]): void {
+    this.seo.set({
+      title: 'Reel guides · copycat.video',
+      description: 'Browse every copycat.video guide: AI-edited reels broken down into the thumbnail, the exact prompts, the tools and each edit step.',
+      path: '/guides',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Reel guides',
+        url: SITE_URL + '/guides',
+        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/' },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/guides/${g.slug}`, name: g.title })),
+        },
+      },
     });
   }
 
@@ -174,6 +198,7 @@ export class Home implements OnInit {
       this.guides.set(page === 1 ? res.guides : [...this.guides(), ...res.guides]);
       this.total.set(res.total);
       this.page.set(page);
+      if (page === 1 && !this.filtered()) this.describe(res.guides);
     } catch (err) {
       this.error.set(errorMessage(err));
     } finally {

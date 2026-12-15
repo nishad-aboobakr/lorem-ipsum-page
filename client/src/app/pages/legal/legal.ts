@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
+import { SITE_URL, SeoService } from '../../core/seo.service';
 
 type Section = { h: string; p?: string[]; list?: string[] };
 type Doc = { title: string; intro: string; sections: Section[] };
@@ -206,7 +207,18 @@ const DOCS: Record<string, Doc> = {
   `,
 })
 export class Legal {
-  protected doc = DOCS[inject(ActivatedRoute).snapshot.data['doc'] as string] ?? DOCS['privacy'];
+  private key = ((doc: string) => (doc in DOCS ? doc : 'privacy'))(inject(ActivatedRoute).snapshot.data['doc'] as string);
+  protected doc = DOCS[this.key];
   protected email = CONTACT_EMAIL;
   protected updated = UPDATED;
+
+  constructor() {
+    const path = this.key === 'refunds' ? '/refunds' : `/${this.key}`;
+    inject(SeoService).set({
+      title: `${this.doc.title} · copycat.video`,
+      description: this.doc.intro.slice(0, 300),
+      path,
+      jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: this.doc.title, url: SITE_URL + path },
+    });
+  }
 }

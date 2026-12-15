@@ -1,6 +1,5 @@
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Title } from '@angular/platform-browser';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
 import { AuthDialogService } from '../../core/auth-dialog.service';
@@ -8,6 +7,7 @@ import { LibraryService } from '../../core/library.service';
 import { LibraryGuide } from '../../core/models';
 import { errorMessage } from '../../core/api-error';
 import { mediaUrl } from '../../core/config';
+import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
 import { Icon } from '../../shared/icon';
 import { GuideSections } from '../../shared/guide-sections';
 
@@ -180,7 +180,7 @@ export class GuidePage {
   protected auth = inject(AuthService);
   protected dialog = inject(AuthDialogService);
   private library = inject(LibraryService);
-  private title = inject(Title);
+  private seo = inject(SeoService);
 
   protected guide = signal<LibraryGuide | null>(null);
   protected notFound = signal(false);
@@ -254,11 +254,53 @@ export class GuidePage {
     try {
       const g = await this.library.guide(slug);
       this.guide.set(g);
-      this.title.setTitle(`${g.title} · copycat.video`);
+      this.describe(g);
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 404) this.notFound.set(true);
       else this.error.set(errorMessage(err));
     }
+  }
+
+  /** Page details for crawlers. Only what the API shows a visitor goes in, so members-only steps stay private. */
+  private describe(g: LibraryGuide): void {
+    const url = `${SITE_URL}/guides/${g.slug}`;
+    const image = g.posterUrl ? mediaUrl(g.posterUrl) : undefined;
+    const bits = [
+      g.promptCount ? `${g.promptCount} prompt${g.promptCount === 1 ? '' : 's'}` : '',
+      g.stepCount ? `${g.stepCount} step${g.stepCount === 1 ? '' : 's'}` : '',
+      g.tools.length ? `made with ${g.tools.join(', ')}` : '',
+    ].filter(Boolean).join(', ');
+    const description = (g.summary || `How this AI reel was made${bits ? `: ${bits}` : ''}.`).slice(0, 300);
+    const free = g.access === 'free';
+    const ld: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': free && g.steps?.length ? 'HowTo' : 'Article',
+      [free && g.steps?.length ? 'name' : 'headline']: g.title,
+      description,
+      url,
+      mainEntityOfPage: url,
+      inLanguage: 'en',
+      isAccessibleForFree: free,
+      publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/' },
+      keywords: [...g.tools, ...(g.tags ?? [])].join(', ') || undefined,
+    };
+    if (image) ld['image'] = image;
+    if (g.publishedAt) ld['datePublished'] = g.publishedAt;
+    if (g.category) ld['about'] = g.category.name;
+    if (free && g.steps?.length) {
+      ld['tool'] = g.tools.map((t) => ({ '@type': 'HowToTool', name: t }));
+      ld['step'] = g.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: s.body || s.title }));
+    }
+    if (!free) ld['hasPart'] = { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.locked' };
+    const crumbs = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Guides', item: SITE_URL + '/guides' },
+        { '@type': 'ListItem', position: 2, name: g.title, item: url },
+      ],
+    };
+    this.seo.set({ title: `${g.title} · copycat.video`, description, path: `/guides/${g.slug}`, image, type: 'article', jsonLd: [ld, crumbs] });
   }
 
   async toggleSave(g: LibraryGuide): Promise<void> {

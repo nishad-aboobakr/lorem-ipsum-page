@@ -1,0 +1,31 @@
+# copycat.video: step-by-step guides to AI-edited reels.
+# Search engines and AI tools are welcome to read the public pages.
+# Account, admin and email-link pages are private and not useful to index.
+
+User-agent: *
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: DuckAssistBot
+User-agent: Amazonbot
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /saved
+Disallow: /reset-password
+Disallow: /verify-email
+
+Sitemap: https://copycat.video/sitemap.xml

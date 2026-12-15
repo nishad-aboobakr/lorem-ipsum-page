@@ -7,6 +7,7 @@ import { LibraryGuide } from '../../core/models';
 import { GuideCard } from '../../shared/guide-card';
 import { PLACEHOLDER_GUIDES } from '../home/guides.data';
 import { Icon, IconName } from '../../shared/icon';
+import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
 
 /** The main page: what copycat.in is, a peek at the newest guides, and the way in. */
 @Component({
@@ -220,6 +221,29 @@ export class Landing implements OnInit {
 
   grad(s: { colors: string[] }): string {
     return `linear-gradient(160deg,${s.colors[0]},${s.colors[1]})`;
+  }
+
+  constructor() {
+    inject(SeoService).set({
+      title: 'copycat.video · See exactly how AI reels are made',
+      description: 'Step-by-step guides for AI-edited Instagram reels: the exact prompts, AI tools, settings and edit steps behind each video.',
+      path: '/',
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: SITE_NAME,
+          url: SITE_URL + '/',
+          description: 'Step-by-step guides for AI-edited Instagram reels: the exact prompts, AI tools, settings and edit steps behind each video.',
+          inLanguage: 'en',
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: this.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+        },
+      ],
+    });
   }
 
   async ngOnInit(): Promise<void> {

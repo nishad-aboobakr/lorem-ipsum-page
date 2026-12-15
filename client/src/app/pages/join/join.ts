@@ -2,6 +2,7 @@ import { Component, NgZone, OnInit, computed, inject, signal } from '@angular/co
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Icon } from '../../shared/icon';
+import { SeoService } from '../../core/seo.service';
 import { VerifyNotice } from '../../shared/verify-notice';
 import { AuthService } from '../../core/auth.service';
 import { AuthDialogService } from '../../core/auth-dialog.service';
@@ -123,6 +124,14 @@ export class Join implements OnInit {
   protected done = computed(() => (this.paidUser() ? this.auth.user() : null));
   protected price = price;
   protected planLength = planLength;
+
+  constructor() {
+    inject(SeoService).set({
+      title: 'Join · copycat.video',
+      description: 'Become a copycat.video member to open every guide: the exact prompts, tools and edit steps behind each AI reel, plus new guides as they are added.',
+      path: '/join',
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     // Coming back from the redirect flow used in Instagram's and Facebook's browsers.

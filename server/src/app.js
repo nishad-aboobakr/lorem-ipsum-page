@@ -4,6 +4,7 @@ import { config } from "./config.js";
 import authRoutes from "./routes/auth.js";
 import adminRoutes from "./routes/admin.js";
 import guideRoutes from "./routes/guides.js";
+import seoRoutes from "./routes/seo.js";
 import meRoutes from "./routes/me.js";
 import imageRoutes from "./routes/images.js";
 import paymentRoutes, { webhookRouter } from "./routes/payments.js";
@@ -64,6 +65,7 @@ export function createApp() {
   app.use("/api/images", imageRoutes);
   app.use("/api", paymentRoutes);
   app.use("/api", guideRoutes);
+  app.use("/seo", seoRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

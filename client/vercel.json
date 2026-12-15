@@ -1,8 +1,16 @@
 {
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "https://api.copycat.video/seo/sitemap.xml"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "https://api.copycat.video/seo/llms.txt"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/index.csr.html"
     }
   ],
   "headers": [
