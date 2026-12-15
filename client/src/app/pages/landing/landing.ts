@@ -58,7 +58,6 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
               <line x1="20" y1="210" x2="96" y2="210" stroke="#e11d2e" stroke-width="3" stroke-linecap="round" />
               <circle cx="96" cy="210" r="5" fill="#fff" stroke="#e11d2e" stroke-width="2" />
             </svg>
-            <span class="ttl">{{ stack[0].title[0] }}<br />{{ stack[0].title[1] }}</span>
           </div>
           <div class="side">
             <div class="mcard">
