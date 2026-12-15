@@ -1,7 +1,8 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { AuthService } from '../core/auth.service';
+import { AuthService, CodeStep } from '../core/auth.service';
 import { AuthDialogService, AuthMode } from '../core/auth-dialog.service';
 import { errorMessage } from '../core/api-error';
 import { Icon } from './icon';
@@ -23,6 +24,9 @@ import { Icon } from './icon';
             } @else if (mode === 'signup' && joined()) {
               <h2 id="authTitle">Check your email</h2>
               <p>One more step to finish signing up.</p>
+            } @else if (mode === 'signin' && codeStep()) {
+              <h2 id="authTitle">Enter your sign-in code</h2>
+              <p>One more step for admin accounts.</p>
             } @else {
               <h2 id="authTitle">{{ mode === 'signup' ? 'Create your account' : 'Welcome back' }}</h2>
               <p>{{ mode === 'signup' ? 'It takes less than a minute.' : 'Sign in to keep learning.' }}</p>
@@ -48,6 +52,17 @@ import { Icon } from './icon';
             <div class="alert alert-ok"><app-icon name="mail" />We've sent a confirmation link to {{ joined() }}. Open it to finish creating your account. It works for 48 hours, so check your spam folder too.</div>
             <p class="small-note">Already have an account with this email? We've sent sign-in help there instead.</p>
             <button type="button" class="btn btn-secondary btn-block mt" (click)="switch('signin')">Back to sign in</button>
+          } @else if (mode === 'signin' && codeStep(); as step) {
+            <div class="alert alert-ok mb"><app-icon name="mail" />{{ step.resent ? 'We sent' : 'We recently sent' }} a 6-digit code to {{ step.email }}. It works for {{ step.minutes }} minutes, so check your spam folder too.</div>
+            <form (ngSubmit)="sendCode(step)" novalidate>
+              <div class="field">
+                <label for="code">Sign-in code</label>
+                <input #codeInput id="code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" [(ngModel)]="code" />
+              </div>
+              @if (error()) { <div class="alert alert-error mb" role="alert"><app-icon name="alert" [size]="16" />{{ error() }}</div> }
+              <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="busy()">{{ busy() ? 'Please wait…' : 'Sign in' }}</button>
+            </form>
+            <p class="foot">No email? <button type="button" class="link" [disabled]="busy()" (click)="submit('signin')">Send a new code</button> · <button type="button" class="link" (click)="switch('signin')">Back</button></p>
           } @else {
             <div class="seg wide" role="tablist">
               <button type="button" role="tab" [class.on]="mode === 'signin'" [attr.aria-selected]="mode === 'signin'" (click)="switch('signin')">Sign in</button>
@@ -107,6 +122,7 @@ import { Icon } from './icon';
     .mt{margin-top:14px}
     .foot{text-align:center;font-size:14px;color:var(--text-3);margin-top:18px}
     .alert{line-height:1.45}
+    .code{font-size:22px;letter-spacing:.3em;text-align:center;font-weight:700}
     .small-note{font-size:13px;color:var(--text-3);text-align:center;margin-top:12px}
   `,
 })
@@ -123,6 +139,9 @@ export class AuthModal {
   protected sent = signal(false);
   /** The email a sign-up link was just sent to. */
   protected joined = signal('');
+  /** Set when an admin still has to enter the emailed code. */
+  protected codeStep = signal<CodeStep | null>(null);
+  protected code = '';
   protected show = signal(false);
   protected label = computed(() =>
     this.busy() ? 'Please wait…' : this.dialog.mode() === 'signup' ? 'Create account' : 'Sign in',
@@ -130,15 +149,19 @@ export class AuthModal {
 
   private emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
   private first = viewChild<ElementRef<HTMLInputElement>>('first');
+  private codeInput = viewChild<ElementRef<HTMLInputElement>>('codeInput');
 
   constructor() {
     effect(() => {
-      const el = this.first() ?? this.emailInput();
+      const el = this.codeInput() ?? this.first() ?? this.emailInput();
       if (this.dialog.mode() && el) queueMicrotask(() => el.nativeElement.focus());
     });
     // Start fresh each time the dialog is closed.
     effect(() => {
-      if (!this.dialog.mode()) { this.joined.set(''); this.sent.set(false); this.error.set(''); }
+      if (!this.dialog.mode()) {
+        this.joined.set(''); this.sent.set(false); this.error.set(''); this.codeStep.set(null);
+        this.code = this.password = '';
+      }
     });
   }
 
@@ -146,6 +169,8 @@ export class AuthModal {
     this.error.set('');
     this.sent.set(false);
     this.joined.set('');
+    this.codeStep.set(null);
+    this.code = '';
     this.dialog.mode.set(mode);
   }
 
@@ -162,6 +187,29 @@ export class AuthModal {
     }
   }
 
+  async sendCode(step: CodeStep): Promise<void> {
+    this.error.set('');
+    this.busy.set(true);
+    try {
+      await this.auth.confirmCode(step.challenge, this.code.trim());
+      this.done();
+    } catch (err) {
+      // An expired or used-up code sends them back to the password step, with the reason shown there.
+      if (err instanceof HttpErrorResponse && err.error?.code === 'code_expired') this.codeStep.set(null);
+      this.error.set(errorMessage(err));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private done(): void {
+    const next = this.dialog.returnUrl;
+    this.name = this.email = this.password = this.code = '';
+    this.codeStep.set(null);
+    this.dialog.close();
+    if (next) this.router.navigateByUrl(next);
+  }
+
   async submit(mode: AuthMode): Promise<void> {
     this.error.set('');
     this.busy.set(true);
@@ -172,11 +220,13 @@ export class AuthModal {
         this.name = this.password = '';
         return;
       }
-      await this.auth.signIn(this.email.trim(), this.password);
-      const next = this.dialog.returnUrl;
-      this.name = this.email = this.password = '';
-      this.dialog.close();
-      if (next) this.router.navigateByUrl(next);
+      const res = await this.auth.signIn(this.email.trim(), this.password);
+      if ('needsCode' in res) {
+        this.code = '';
+        this.codeStep.set(res);
+        return;
+      }
+      this.done();
     } catch (err) {
       this.error.set(errorMessage(err));
     } finally {

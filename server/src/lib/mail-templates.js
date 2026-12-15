@@ -19,10 +19,13 @@ function button(href, label) {
  * layout({ preheader, heading, paragraphs, action: { href, label }, note, reason })
  * paragraphs and note are plain text; everything is escaped here.
  */
-export function layout({ preheader = "", heading, paragraphs = [], action, note, reason }) {
+export function layout({ preheader = "", heading, paragraphs = [], code, action, note, reason }) {
   const app = config.appUrl;
   const host = app.replace(/^https?:\/\//, "");
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font:400 15px/1.6 ${FONT};color:#475467">${esc(p)}</p>`).join("");
+  const codeHtml = code
+    ? `<div style="margin:8px 0 8px;padding:18px 0;border:1px solid #eaecf0;border-radius:12px;background:#f9fafb;text-align:center;font:700 32px/1 ${FONT};letter-spacing:.3em;color:#101828">${esc(code)}</div>`
+    : "";
   const cta = action ? button(action.href, action.label) : "";
   const fallback = action
     ? `<p style="margin:20px 0 0;font:400 13px/1.6 ${FONT};color:#667085">Button not working? Copy this link into your browser:<br><a href="${esc(action.href)}" style="color:${BRAND};word-break:break-all">${esc(action.href)}</a></p>`
@@ -49,7 +52,7 @@ export function layout({ preheader = "", heading, paragraphs = [], action, note,
         <tr><td style="height:4px;line-height:4px;font-size:0;background:${BRAND};border-radius:16px 16px 0 0">&nbsp;</td></tr>
         <tr><td class="px pt" style="padding:36px 40px 8px">
           <h1 style="margin:0 0 16px;font:800 24px/1.25 ${FONT};letter-spacing:-.02em;color:#101828">${esc(heading)}</h1>
-          ${body}${cta}${fallback}
+          ${body}${codeHtml}${cta}${fallback}
         </td></tr>
         <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
         ${noteHtml}
@@ -69,8 +72,9 @@ export function layout({ preheader = "", heading, paragraphs = [], action, note,
 }
 
 /** Plain-text twin for mail apps that don't show HTML. */
-export function plain({ heading, paragraphs = [], action, note, reason }) {
+export function plain({ heading, paragraphs = [], code, action, note, reason }) {
   const parts = [heading, "", ...paragraphs.flatMap((p) => [p, ""])];
+  if (code) parts.push(code, "");
   if (action) parts.push(`${action.label}: ${action.href}`, "");
   if (note) parts.push(note, "");
   parts.push("—", "copycat.video");
@@ -135,6 +139,26 @@ export function accountExistsEmail({ name }) {
   };
   return {
     subject: "You already have a copycat.video account",
+    html: layout(content),
+    text: plain(content),
+  };
+}
+
+export function signinCodeEmail({ name, code, minutes }) {
+  const first = String(name || "").trim().split(/\s+/)[0] || "there";
+  const content = {
+    preheader: `Your admin sign-in code works for ${minutes} minutes.`,
+    heading: "Your sign-in code",
+    paragraphs: [
+      `Hi ${first},`,
+      `Enter this code on copycat.video to finish signing in to your admin account. It works for ${minutes} minutes and can be used once.`,
+    ],
+    code,
+    note: "Didn't just sign in? Someone has your password. Reset it from the sign-in form now; without this code they can't get in.",
+    reason: "You're getting this because someone signed in to your admin account with the right password.",
+  };
+  return {
+    subject: `${code} is your copycat.video sign-in code`,
     html: layout(content),
     text: plain(content),
   };

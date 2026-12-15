@@ -4,6 +4,9 @@ import { firstValueFrom } from 'rxjs';
 import { API_BASE, TOKEN_KEY } from './config';
 import { Session, User } from './models';
 
+/** The second sign-in step for admins: a code was emailed to them. */
+export interface CodeStep { needsCode: true; challenge: string; email: string; resent: boolean; minutes: number }
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
@@ -36,8 +39,15 @@ export class AuthService {
     }
   }
 
-  async signIn(email: string, password: string): Promise<User> {
-    return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/signin`, { email, password })));
+  /** Signs in, or returns the code step when the account (an admin) needs the emailed code too. */
+  async signIn(email: string, password: string): Promise<User | CodeStep> {
+    const res = await firstValueFrom(this.http.post<Session | CodeStep>(`${API_BASE}/api/auth/signin`, { email, password }));
+    return 'needsCode' in res ? res : this.store(res);
+  }
+
+  /** Finishes an admin sign-in with the code from the email. */
+  async confirmCode(challenge: string, code: string): Promise<User> {
+    return this.store(await firstValueFrom(this.http.post<Session>(`${API_BASE}/api/auth/signin/code`, { challenge, code })));
   }
 
   /** Starts a sign-up. Nothing is signed in until the emailed link is used. */

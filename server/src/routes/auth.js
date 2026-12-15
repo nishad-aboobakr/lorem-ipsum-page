@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { config } from "../config.js";
 import { mailReady, sendMail } from "../lib/mail.js";
-import { resetPasswordEmail, verifyEmail, accountExistsEmail } from "../lib/mail-templates.js";
+import { resetPasswordEmail, verifyEmail, accountExistsEmail, signinCodeEmail } from "../lib/mail-templates.js";
 import { User } from "../models/User.js";
 import { HttpError, asyncHandler } from "../middleware/errors.js";
 import { ready, requireAuth, signToken, applyAdminList, revokeToken } from "../middleware/auth.js";
@@ -20,10 +20,9 @@ const verifyLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
 const signupLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 10 });
 
 /** Per-address email limit: one every 2 minutes and `perDay` a day, so nobody can flood an inbox. */
-function mailThrottle(perDay = 5) {
+function mailThrottle(perDay = 5, GAP = 2 * 60 * 1000) {
   const daily = accountGuard({ windowMs: 24 * 60 * 60 * 1000, max: perDay });
   const last = new Map();
-  const GAP = 2 * 60 * 1000;
   /** True when an email to this address may go now (and counts it). */
   return (email) => {
     const now = Date.now();
@@ -39,8 +38,18 @@ const canSendReset = mailThrottle();
 const canSendSignupMail = mailThrottle();
 // A real hash to compare against when no account exists, so a wrong email takes as long as a wrong password.
 const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString("hex"), 12);
-// Wrong passwords are also counted per account, so guessing from many addresses is slowed too.
+// Wrong passwords are counted per account and visitor, so guessing someone else's password
+// from one place can't lock the real owner out.
 const signinGuard = accountGuard({ windowMs: 15 * 60 * 1000, max: 8 });
+// A wider limit per account, so guessing from many places is slowed too. Admin accounts skip it:
+// their emailed code already stops a guessed password, and the admin email is public.
+const accountWideGuard = accountGuard({ windowMs: 60 * 60 * 1000, max: 40 });
+const guardKey = (email, req) => `${email}|${req.ip}`;
+// Admin sign-in codes: one email a minute, 20 a day per address.
+const CODE_MINUTES = 10;
+const CODE_TRIES = 5;
+const canSendCode = mailThrottle(20, 60 * 1000);
+const codeLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 
 const USED_LINK = "This reset link has expired or was already used. Please ask for a new one.";
 
@@ -102,16 +111,18 @@ router.post("/signup", signupLimiter, limiter, ready, asyncHandler(async (req, r
 router.post("/signin", limiter, ready, asyncHandler(async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
-  if (signinGuard.blocked(email)) {
-    throw new HttpError(429, "Too many wrong passwords for this account. Please wait 15 minutes or reset your password.", "account_locked");
-  }
+  const key = guardKey(email, req);
+  const locked = () => new HttpError(429, "Too many wrong passwords for this account. Please wait 15 minutes or reset your password.", "account_locked");
+  if (signinGuard.blocked(key)) throw locked();
   const user = await User.findOne({ email });
+  if (user?.role !== "admin" && accountWideGuard.blocked(email)) throw locked();
   const passwordOk = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
   if (!user || !passwordOk) {
-    signinGuard.fail(email);
+    signinGuard.fail(key);
+    accountWideGuard.fail(email);
     throw new HttpError(401, "Wrong email or password.", "bad_credentials");
   }
-  signinGuard.clear(email);
+  signinGuard.clear(key);
   if (user.status !== "active") throw new HttpError(403, "This account is blocked.", "blocked");
   if (!user.isEmailVerified()) {
     // The password was right, so saying this gives nothing away. A fresh link goes out at most every 2 minutes.
@@ -123,10 +134,67 @@ router.post("/signin", limiter, ready, asyncHandler(async (req, res) => {
       ? `Please confirm your email first. We've just sent a new link to ${user.email}. It works for ${VERIFY_HOURS} hours, so check your spam folder too.`
       : `Please confirm your email first. Use the link we emailed to ${user.email}, and check your spam folder too.`, "unverified");
   }
+  await applyAdminList(user);
+  // Admins finish with a code sent to their email, so a guessed or leaked password alone isn't enough.
+  if (user.role === "admin" && mailReady()) return res.json(await startCodeStep(user));
   user.lastLoginAt = new Date();
   await user.save();
-  await applyAdminList(user);
   res.json(session(user));
+}));
+
+/** Emails a 6-digit code (at most once a minute) and returns a one-time key for the code step. */
+async function startCodeStep(user) {
+  const challenge = crypto.randomBytes(32).toString("hex");
+  const live = user.signinCodeHash && user.signinCodeExpires > new Date();
+  let resent = false;
+  if (canSendCode(user.email) || !live) {
+    const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
+    user.signinCodeHash = hashToken(`${user._id}:${code}`);
+    user.signinCodeExpires = new Date(Date.now() + CODE_MINUTES * 60 * 1000);
+    user.signinCodeTries = 0;
+    try {
+      await sendMail({ to: user.email, ...signinCodeEmail({ name: user.name, code, minutes: CODE_MINUTES }) });
+      resent = true;
+    } catch (err) {
+      console.error("Sign-in code email failed:", err.message);
+      throw new HttpError(502, "We couldn't send your sign-in code just now. Please try again in a minute.", "mail_failed");
+    }
+  }
+  // A new key each time; a code sent a moment ago still works with it.
+  user.signinChallengeHash = hashToken(challenge);
+  await user.save();
+  return { needsCode: true, challenge, email: user.email, resent, minutes: CODE_MINUTES };
+}
+
+// Step 2 of admin sign-in: the emailed code plus the key from step 1.
+router.post("/signin/code", codeLimiter, ready, asyncHandler(async (req, res) => {
+  const challenge = String(req.body?.challenge || "");
+  const code = String(req.body?.code || "").replace(/\s+/g, "");
+  const expired = () => new HttpError(400, "This sign-in has expired. Please sign in again.", "code_expired");
+  if (!/^[a-f0-9]{64}$/.test(challenge)) throw expired();
+  const user = await User.findOne({ signinChallengeHash: hashToken(challenge), signinCodeExpires: { $gt: new Date() } });
+  if (!user || !user.signinCodeHash) throw expired();
+  if (user.status !== "active") throw new HttpError(403, "This account is blocked.", "blocked");
+  const given = Buffer.from(hashToken(`${user._id}:${code}`));
+  const stored = Buffer.from(user.signinCodeHash);
+  if (!/^\d{6}$/.test(code) || given.length !== stored.length || !crypto.timingSafeEqual(given, stored)) {
+    user.signinCodeTries += 1;
+    if (user.signinCodeTries >= CODE_TRIES) {
+      user.signinCodeHash = user.signinChallengeHash = user.signinCodeExpires = null;
+      await user.save();
+      throw new HttpError(400, "Too many wrong codes. Please sign in again for a new one.", "code_expired");
+    }
+    await user.save();
+    throw new HttpError(400, "That code isn't right. Check the latest email and try again.", "bad_code");
+  }
+  // Use the code up so it can't work twice.
+  const used = await User.findOneAndUpdate(
+    { _id: user._id, signinCodeHash: user.signinCodeHash },
+    { $set: { signinCodeHash: null, signinChallengeHash: null, signinCodeExpires: null, signinCodeTries: 0, lastLoginAt: new Date() } },
+    { returnDocument: "after" },
+  );
+  if (!used) throw expired();
+  res.json(session(used));
 }));
 
 // Signs out this device on the server too, not just in the browser.
@@ -207,7 +275,8 @@ router.post("/reset", limiter, ready, asyncHandler(async (req, res) => {
   markPasswordChanged(user);
   user.lastLoginAt = new Date();
   await user.save();
-  signinGuard.clear(user.email);
+  signinGuard.clear(guardKey(user.email, req));
+  accountWideGuard.clear(user.email);
   await applyAdminList(user);
   res.json(session(user));
 }));

@@ -21,6 +21,11 @@ const userSchema = new mongoose.Schema({
   emailVerified: { type: Boolean },
   verifyTokenHash: { type: String, default: null, index: { sparse: true } },
   verifyTokenExpires: { type: Date, default: null },
+  // Admin sign-in second step: hashes of the emailed code and of the one-time key that ties it to the password step.
+  signinCodeHash: { type: String, default: null },
+  signinChallengeHash: { type: String, default: null, index: { sparse: true } },
+  signinCodeExpires: { type: Date, default: null },
+  signinCodeTries: { type: Number, default: 0 },
   // Sign-ins issued before this time stop working (set when the password changes).
   passwordChangedAt: { type: Date, default: null },
   savedGuides: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Guide" }], default: [] },
