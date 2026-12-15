@@ -8,7 +8,7 @@ type Doc = { title: string; intro: string; sections: Section[] };
 const OWNER = 'Nishad';
 const PLACE = 'Kuttippuram, Kerala, India';
 export const CONTACT_EMAIL = 'mail.nishadaboobaker@gmail.com';
-const UPDATED = '14 December 2026';
+const UPDATED = '15 December 2026';
 
 const DOCS: Record<string, Doc> = {
   privacy: {
@@ -37,13 +37,13 @@ const DOCS: Record<string, Doc> = {
       {
         h: 'Who we share it with',
         p: [
-          'We share only what each service needs to do its job: Razorpay to take payments, Resend to send our emails, and the companies that host our website and database. We do not sell your data, and we do not show ads.',
+          'We share only what each service needs to do its job: Razorpay to take payments, Resend to send our emails, Google Analytics to count visits, and the companies that host our website and database. We do not sell your data, and we do not show ads.',
         ],
       },
       {
         h: 'Cookies and storage',
         p: [
-          'We use no tracking or advertising cookies. To keep you signed in, we keep a sign-in token in your browser’s local storage, which is removed when you sign out. Razorpay may set its own cookies during checkout.',
+          'We use Google Analytics to count visits and see which pages people use. It sets its own cookies and collects details such as your browser, device, rough location and the pages you open. We use no advertising cookies. To keep you signed in, we keep a sign-in token in your browser’s local storage, which is removed when you sign out. Razorpay may set its own cookies during checkout.',
         ],
       },
       {
