@@ -54,6 +54,23 @@ export function createApp() {
     },
   }));
 
+  // A small hello for anyone who opens the bare API address in a browser.
+  app.get("/", (req, res) => {
+    res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(
+      [
+        "   /\\_/\\",
+        "  ( o.o )   Meow. You found the copycat engine room.",
+        "   > ^ <",
+        "",
+        "Nothing to copy here. I only talk to the website, and I don't do small talk.",
+        "",
+        "The guides live at https://copycat.video",
+        "Please use the front door. The cat flap is staff only.",
+        "",
+      ].join("\n"),
+    );
+  });
+
   app.get("/health", (req, res) => {
     // Only says the server is up; setup details stay in the logs.
     res.json({ ok: true });
