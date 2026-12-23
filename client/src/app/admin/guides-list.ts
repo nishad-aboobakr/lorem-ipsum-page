@@ -89,7 +89,7 @@ import { errorMessage } from '../core/api-error';
     .row-sk{height:56px;margin:12px 16px;border-radius:8px}
     .click{cursor:pointer}
     .warn{display:flex;align-items:center;gap:4px;color:var(--warn);font-size:12px;margin-top:2px}
-    .go{color:#98a2b3;width:32px}
+    .go{color:var(--text-3);width:32px}
   `,
 })
 export class AdminGuides implements OnInit {

@@ -53,7 +53,7 @@ import { Logo } from './logo';
     </header>
   `,
   styles: `
-    .hdr{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
+    .hdr{position:sticky;top:0;z-index:40;background:rgba(11,13,18,.82);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
     .bar{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
     .left,.right{display:flex;align-items:center;gap:8px}
     .left{gap:28px}
@@ -62,11 +62,11 @@ import { Logo } from './logo';
     .nav a:hover{background:var(--hover);color:var(--fg)}
     .nav a.on{color:var(--fg);background:var(--hover)}
     .menu-wrap{position:relative}
-    .avatar-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px 3px 3px;height:38px}
+    .avatar-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px 3px 3px;height:38px}
     .avatar-btn:hover{background:var(--soft)}
-    .avatar{width:30px;height:30px;border-radius:50%;background:var(--fg);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .avatar{width:30px;height:30px;border-radius:50%;background:var(--fg);color:var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
     .nm{font-size:14px;font-weight:600}
-    .dropdown{position:absolute;right:0;top:calc(100% + 8px);width:240px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg);padding:6px;animation:pop .15s ease}
+    .dropdown{position:absolute;right:0;top:calc(100% + 8px);width:240px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg);padding:6px;animation:pop .15s ease}
     .dropdown a,.dropdown button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;border:0;background:none;font-size:14px;font-weight:500;color:var(--fg);text-align:left}
     .dropdown a:hover,.dropdown button:hover{background:var(--hover)}
     .who{padding:8px 10px 10px;display:flex;flex-direction:column;border-bottom:1px solid var(--line);margin-bottom:6px}

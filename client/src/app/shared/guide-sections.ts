@@ -126,17 +126,17 @@ const LABELS: Record<SectionId, string> = {
     :host{display:block}
     .toc{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-bottom:8px;scrollbar-width:none}
     .toc::-webkit-scrollbar{display:none}
-    .toc a{flex:none;font-size:13px;font-weight:600;color:var(--text-2);padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
-    .toc a:hover{border-color:var(--brand);color:var(--brand-d);background:var(--brand-50)}
+    .toc a{flex:none;font-size:13px;font-weight:600;color:var(--text-2);padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);white-space:nowrap}
+    .toc a:hover{border-color:var(--brand-tx);color:var(--brand-tx);background:var(--brand-50)}
     .sec{padding-top:40px;scroll-margin-top:80px}
     .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
-    .sec-n{font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand);letter-spacing:.04em}
+    .sec-n{font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand-tx);letter-spacing:.04em}
     h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
-    .tile{border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px}
+    .tile{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px}
     .needs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
     @media (min-width:640px){.needs{grid-template-columns:1fr 1fr}}
     .needs li{display:flex;gap:12px;align-items:flex-start}
-    .dot{width:26px;height:26px;border-radius:8px;background:var(--brand-50);color:var(--brand-d);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+    .dot{width:26px;height:26px;border-radius:8px;background:var(--brand-50);color:var(--brand-tx);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
     .needs strong{display:block;font-size:15px}
     .needs p,.take p{margin:4px 0 0;color:var(--text-2);font-size:14px}
     .stills{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -150,15 +150,15 @@ const LABELS: Record<SectionId, string> = {
     .sub-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:28px 0 12px;color:var(--text-2)}
     .stills+.sub-h{margin-top:28px}
     .sub-h:first-child{margin-top:0}
-    .beats{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+    .beats{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
     .beats li{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:14px 16px;align-items:start}
     .beats li+li{border-top:1px solid var(--line)}
-    .time{font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand-d);background:var(--brand-50);border-radius:6px;padding:4px 8px;text-align:center;white-space:nowrap}
+    .time{font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand-tx);background:var(--brand-50);border-radius:6px;padding:4px 8px;text-align:center;white-space:nowrap}
     .time i{font-style:normal;opacity:.6;margin:0 2px}
     .beats strong{font-size:15px}
     .beats p{margin:2px 0 0;color:var(--text-2);font-size:14px}
     @media (max-width:479px){.beats li{grid-template-columns:1fr;gap:6px}.time{justify-self:start}}
-    .prompt{border-radius:14px;overflow:hidden;margin-bottom:14px;background:#0c111d;box-shadow:var(--sh-md)}
+    .prompt{border-radius:14px;overflow:hidden;margin-bottom:14px;background:#0a0c10;border:1px solid var(--line);box-shadow:var(--sh-md)}
     .p-head{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
     .p-label{color:#fff;font-weight:600;font-size:14px}
     .p-tool{font-size:12px;font-weight:600;color:#fda4ae;background:rgba(225,29,46,.16);border-radius:999px;padding:2px 9px}
@@ -169,15 +169,15 @@ const LABELS: Record<SectionId, string> = {
     .steps{list-style:none;padding:0;margin:0}
     .steps li{display:flex;gap:16px;position:relative;padding-bottom:24px}
     .steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:34px;bottom:4px;width:2px;background:var(--line)}
-    .n{width:32px;height:32px;border-radius:50%;background:var(--fg);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+    .n{width:32px;height:32px;border-radius:50%;background:var(--fg);color:var(--bg);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
     .s-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:32px}
     .steps p{margin-top:4px;color:var(--text-2);white-space:pre-line}
     .takes{display:grid;gap:10px}
     @media (min-width:640px){.takes{grid-template-columns:1fr 1fr}}
     .take{display:flex;flex-direction:column;gap:2px}
-    .big{font-size:28px;font-weight:800;letter-spacing:-.04em;color:var(--brand);line-height:1;margin-bottom:8px}
+    .big{font-size:28px;font-weight:800;letter-spacing:-.04em;color:var(--brand-tx);line-height:1;margin-bottom:8px}
     .files{display:flex;flex-direction:column;gap:10px}
-    .file{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+    .file{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
     .f-ic{width:40px;height:40px;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none}
     .f-text{display:flex;flex-direction:column;min-width:0;flex:1}
     .f-text span{font-size:13px;color:var(--text-3)}

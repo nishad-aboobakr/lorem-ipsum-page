@@ -37,7 +37,7 @@ import { Icon } from '../../shared/icon';
   `,
   styles: `
     .box{max-width:440px;margin:64px auto 96px;padding:36px 32px;box-shadow:var(--sh-md);text-align:center}
-    .ic{width:48px;height:48px;border-radius:12px;background:var(--brand-50);color:var(--brand);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
+    .ic{width:48px;height:48px;border-radius:12px;background:var(--brand-50);color:var(--brand-tx);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
     h1{font-size:24px;font-weight:700;margin-bottom:8px}
     .muted{margin-bottom:24px}
   `,

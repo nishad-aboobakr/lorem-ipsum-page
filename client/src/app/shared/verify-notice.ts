@@ -29,7 +29,7 @@ import { Icon } from './icon';
     :host{display:block}
     .notice{align-items:center;flex-wrap:wrap;margin-bottom:16px}
     .body{flex:1 1 220px;min-width:0;line-height:1.5}
-    .err{display:block;color:#b42318;margin-top:4px}
+    .err{display:block;color:var(--bad);margin-top:4px}
   `,
 })
 export class VerifyNotice {

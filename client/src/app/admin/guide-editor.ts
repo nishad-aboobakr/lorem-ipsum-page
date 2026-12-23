@@ -399,7 +399,7 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
     .top{margin-bottom:20px}
     .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
     .savebar{display:none}
-    @media (max-width:1099px){.savebar.show{display:flex;position:sticky;bottom:12px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg);padding:10px 12px 10px 16px;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}}
+    @media (max-width:1099px){.savebar.show{display:flex;position:sticky;bottom:12px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg);padding:10px 12px 10px 16px;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}}
     @media (min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) 320px}.rail{position:sticky;top:24px}}
     .main form,.rail{display:flex;flex-direction:column;gap:20px}
     h2{font-size:16px;font-weight:600}
@@ -420,16 +420,16 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
     @media (min-width:640px){.two{grid-template-columns:1fr 1fr}}
     .item{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin-top:12px;background:var(--soft)}
     .item-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-    .num{width:24px;height:24px;border-radius:50%;background:var(--fg);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .num{width:24px;height:24px;border-radius:50%;background:var(--fg);color:var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
     .tools{margin-left:auto;display:flex;gap:2px}
     .del:hover{color:var(--bad);background:var(--bad-50)}
     .last{margin-bottom:0}
     .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:13px!important}
-    .add-empty{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:22px;border:1.5px dashed var(--line-2);border-radius:12px;background:#fff;color:var(--text-2);font-weight:600;font-size:14px}
-    .add-empty:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-50)}
+    .add-empty{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:22px;border:1.5px dashed var(--line-2);border-radius:12px;background:var(--surface);color:var(--text-2);font-weight:600;font-size:14px}
+    .add-empty:hover{border-color:var(--brand-tx);color:var(--brand-tx);background:var(--brand-50)}
     .checks{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--text-2)}
     .checks li{display:flex;align-items:center;gap:10px}
-    .tick{width:20px;height:20px;border-radius:50%;background:var(--hover);color:#98a2b3;display:flex;align-items:center;justify-content:center}
+    .tick{width:20px;height:20px;border-radius:50%;background:var(--hover);color:var(--text-3);display:flex;align-items:center;justify-content:center}
     .done{color:var(--fg)}
     .done .tick{background:var(--ok-50);color:var(--ok)}
     .btns{display:flex;flex-direction:column;gap:8px}

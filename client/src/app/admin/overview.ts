@@ -83,7 +83,7 @@ import { Icon } from '../shared/icon';
     .qa{display:flex;flex-direction:column;gap:4px}
     .qa a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px}
     .qa a:hover{background:var(--hover)}
-    .ic{width:36px;height:36px;border-radius:9px;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+    .ic{width:36px;height:36px;border-radius:9px;background:var(--brand-50);color:var(--brand-tx);display:flex;align-items:center;justify-content:center;flex:none}
     .qa strong{display:block;font-size:14px}
     .qa small{display:block;font-size:13px;color:var(--text-3)}
   `,

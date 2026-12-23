@@ -131,12 +131,12 @@ import { GuideSections } from '../../shared/guide-sections';
     .media{display:flex;flex-direction:column;gap:12px;align-items:center}
     .poster-wrap{position:relative;width:100%;max-width:320px}
     .poster{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:#101828;box-shadow:0 24px 48px -12px rgba(16,24,40,.28);display:block}
-    .ph{display:flex;align-items:center;justify-content:center;color:#667085}
+    .ph{display:flex;align-items:center;justify-content:center;color:var(--text-3)}
     @media (max-width:859px){.poster-wrap,.watch{max-width:240px}}
     .watch{max-width:320px}
     .flip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;padding:4px;border-radius:999px;background:rgba(16,24,40,.6);backdrop-filter:blur(8px)}
     .flip button{border:0;background:none;color:rgba(255,255,255,.8);font:600 13px/1 inherit;padding:8px 16px;border-radius:999px;cursor:pointer}
-    .flip button.on{background:#fff;color:var(--fg)}
+    .flip button.on{background:var(--surface);color:var(--fg)}
     .meta{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
     h1{font-size:clamp(30px,4.8vw,46px);font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-bottom:14px}
     .lead{font-size:17px;color:var(--text-2);max-width:620px}
@@ -144,7 +144,7 @@ import { GuideSections } from '../../shared/guide-sections';
     .t-label{font-size:13px;color:var(--text-3);margin-right:4px}
     .chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--hover);color:var(--text-2)}
     .numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:1px;margin:24px 0;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:560px}
-    .num{background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+    .num{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
     .num strong{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
     .num span{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
     .actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -161,7 +161,7 @@ import { GuideSections } from '../../shared/guide-sections';
       .locked{padding:24px 20px;margin-top:32px}
     }
     .body{max-width:820px;margin:0 auto;padding-top:8px}
-    .locked{margin-top:40px;border-radius:20px;background:#0c111d;color:#fff;padding:32px;display:grid;gap:24px;position:relative;overflow:hidden}
+    .locked{margin-top:40px;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:#fff;padding:32px;display:grid;gap:24px;position:relative;overflow:hidden}
     .locked::before{content:"";position:absolute;inset:auto -80px -120px auto;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(225,29,46,.45),transparent 70%)}
     @media (min-width:720px){.locked{grid-template-columns:1.2fr 1fr;align-items:center}}
     .lock-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}

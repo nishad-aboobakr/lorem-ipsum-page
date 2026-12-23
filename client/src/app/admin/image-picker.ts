@@ -55,12 +55,12 @@ async function shrink(file: File): Promise<{ data: string; width: number; height
     .picker{display:flex;gap:14px;align-items:flex-start}
     :host{display:block}
     :host+:host{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-    .thumb{width:76px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--soft);flex-shrink:0;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:1px solid var(--line);padding:0;color:#98a2b3}
+    .thumb{width:76px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--soft);flex-shrink:0;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:1px solid var(--line);padding:0;color:var(--text-3)}
     .thumb.empty{border:1.5px dashed var(--line-2)}
-    .thumb.empty:hover{border-color:var(--brand);color:var(--brand)}
+    .thumb.empty:hover{border-color:var(--brand-tx);color:var(--brand-tx)}
     .thumb span{font-size:11px;font-weight:600}
     .thumb img{width:100%;height:100%;object-fit:cover}
-    .spin{width:20px;height:20px;border:2px solid var(--line-2);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+    .spin{width:20px;height:20px;border:2px solid var(--line-2);border-top-color:var(--brand-tx);border-radius:50%;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
     .side{min-width:0}
     .side strong{font-size:14px}

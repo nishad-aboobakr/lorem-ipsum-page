@@ -51,12 +51,12 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
               </g>
               <circle cx="20" cy="24" r="3" fill="#e11d2e" />
               <text x="27" y="27" font-size="8" font-weight="700" letter-spacing="1" fill="#e11d2e">REC</text>
-              <text x="140" y="27" text-anchor="end" font-size="8" font-weight="600" fill="#667085" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">00:12:04</text>
-              <text x="80" y="132" text-anchor="middle" font-size="48" font-weight="800" letter-spacing="-2"><tspan fill="#101828">HOW</tspan><tspan fill="#e11d2e">?</tspan></text>
-              <text x="80" y="152" text-anchor="middle" font-size="7" font-weight="600" letter-spacing="2.5" fill="#98a2b3">SCENE 01 · TAKE 03</text>
-              <line x1="20" y1="210" x2="140" y2="210" stroke="#e4e7ec" stroke-width="3" stroke-linecap="round" />
+              <text x="140" y="27" text-anchor="end" font-size="8" font-weight="600" fill="#8f98a8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">00:12:04</text>
+              <text x="80" y="132" text-anchor="middle" font-size="48" font-weight="800" letter-spacing="-2"><tspan fill="#f2f4f7">HOW</tspan><tspan fill="#e11d2e">?</tspan></text>
+              <text x="80" y="152" text-anchor="middle" font-size="7" font-weight="600" letter-spacing="2.5" fill="#8f98a8">SCENE 01 · TAKE 03</text>
+              <line x1="20" y1="210" x2="140" y2="210" stroke="#363c4a" stroke-width="3" stroke-linecap="round" />
               <line x1="20" y1="210" x2="96" y2="210" stroke="#e11d2e" stroke-width="3" stroke-linecap="round" />
-              <circle cx="96" cy="210" r="5" fill="#fff" stroke="#e11d2e" stroke-width="2" />
+              <circle cx="96" cy="210" r="5" fill="#14171f" stroke="#e11d2e" stroke-width="2" />
             </svg>
           </div>
           <div class="side">
@@ -154,33 +154,33 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
     </section>
   `,
   styles: `
-    .hero{background:radial-gradient(1200px 400px at 80% -10%,#ffe4e6 0,transparent 60%),linear-gradient(180deg,#fff,#fafafa);border-bottom:1px solid var(--line)}
+    .hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(225,29,46,.22) 0,transparent 60%),linear-gradient(180deg,var(--bg),var(--canvas));border-bottom:1px solid var(--line)}
     .hero-in{display:grid;gap:48px;padding-top:56px;padding-bottom:64px;align-items:center}
     @media (min-width:900px){.hero-in{grid-template-columns:1.05fr .95fr;padding-top:88px;padding-bottom:96px}}
-    .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text-2);box-shadow:var(--sh-xs);margin-bottom:20px}
-    .pill app-icon{color:var(--brand)}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text-2);box-shadow:var(--sh-xs);margin-bottom:20px}
+    .pill app-icon{color:var(--brand-tx)}
     .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
     .pills .pill{margin-bottom:0}
-    .pill-brand{background:var(--brand-50);border-color:var(--brand-100);color:var(--brand-d)}
+    .pill-brand{background:var(--brand-50);border-color:var(--brand-100);color:var(--brand-tx)}
     h1{font-size:clamp(38px,6vw,60px);line-height:1.04;letter-spacing:-.045em;font-weight:800;margin-bottom:18px;max-width:600px}
     .lead{max-width:520px;margin-bottom:28px}
     .ctas{display:flex;gap:12px;flex-wrap:wrap}
     .ticks{list-style:none;padding:0;margin:24px 0 0;display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--text-2)}
     .ticks li{display:flex;align-items:center;gap:6px}
     .ticks app-icon{color:var(--ok)}
-    .mock{display:grid;grid-template-columns:.9fr 1fr;gap:14px;max-width:480px;width:100%;margin:0 auto;padding:16px;border-radius:24px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-lg)}
+    .mock{display:grid;grid-template-columns:.9fr 1fr;gap:14px;max-width:480px;width:100%;margin:0 auto;padding:16px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-lg)}
     .cover,.sample{aspect-ratio:9/16;border-radius:14px;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
     .tag{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
-    .cover.light{background:#fff;border:1px solid var(--line);color:var(--fg)}
-    .cover.light .tag{background:var(--brand);border-color:var(--brand);color:#fff}
+    .cover.light{background:var(--surface);border:1px solid var(--line);color:var(--fg)}
+    .cover.light .tag{background:var(--brand);border-color:var(--brand-tx);color:#fff}
     .how{width:100%;height:auto;display:block;margin:auto 0;overflow:visible}
     .ttl{font-size:clamp(15px,2.2vw,20px);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-transform:uppercase}
     .side{display:flex;flex-direction:column;gap:12px}
     .mcard{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--soft)}
     .mlbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)}
-    .line{display:block;height:7px;border-radius:4px;background:#e4e7ec;flex:1 0 auto}
+    .line{display:block;height:7px;border-radius:4px;background:var(--line-2);flex:1 0 auto}
     .w90{width:90%}.w70{width:70%}.w80{width:80%}
-    .copy-b{align-self:flex-start;display:inline-flex;gap:4px;align-items:center;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;background:#fff;border:1px solid var(--line)}
+    .copy-b{align-self:flex-start;display:inline-flex;gap:4px;align-items:center;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
     .mstep{display:flex;gap:8px;align-items:center}
     .dot{width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
     .sec{padding-top:80px}
@@ -191,7 +191,7 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
     .cols3,.cols4{display:grid;gap:20px}
     @media (min-width:760px){.cols3{grid-template-columns:repeat(3,1fr)}.cols4{grid-template-columns:repeat(2,1fr)}}
     @media (min-width:1000px){.cols4{grid-template-columns:repeat(4,1fr)}}
-    .ic{width:40px;height:40px;border-radius:10px;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+    .ic{width:40px;height:40px;border-radius:10px;background:var(--brand-50);color:var(--brand-tx);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
     h3{font-size:17px;font-weight:600;margin-bottom:6px}
     .how p,.feat p{color:var(--text-2);font-size:15px}
     .how{padding:24px}
@@ -208,7 +208,7 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
     summary app-icon{color:var(--text-3);transition:transform .2s}
     details[open] summary app-icon{transform:rotate(45deg)}
     details p{margin-top:10px;color:var(--text-2)}
-    .final{margin:96px 0;padding:56px 24px;border-radius:24px;text-align:center;background:radial-gradient(600px 240px at 50% 0,rgba(225,29,46,.35),transparent 70%),#101828;color:#fff}
+    .final{margin:96px 0;padding:56px 24px;border-radius:24px;text-align:center;background:radial-gradient(600px 240px at 50% 0,rgba(225,29,46,.35),transparent 70%),#161a23;color:#fff;border:1px solid var(--line)}
     @media (max-width:640px){.sec{padding-top:56px}.band{margin-top:56px;padding-bottom:56px}.band .sec{padding-top:52px}.final{margin:64px 0;padding:40px 20px;border-radius:20px}}
     .final h2{margin-bottom:10px}
     .final p{margin:0 0 26px;color:#d0d5dd}
