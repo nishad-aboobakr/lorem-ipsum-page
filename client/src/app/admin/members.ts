@@ -157,14 +157,14 @@ const DAY = 24 * 60 * 60 * 1000;
     tr.sel{background:var(--brand-50)}
     .person{display:flex;align-items:center;gap:12px}
     .avatar{width:34px;height:34px;border-radius:50%;background:var(--hover);color:var(--text-2);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
-    .avatar.lg{width:44px;height:44px;font-size:16px;background:var(--fg);color:var(--bg)}
+    .avatar.lg{width:44px;height:44px;font-size:16px;background:var(--fg);color:#fff}
     .who{display:flex;flex-direction:column;min-width:0}
     .who small{color:var(--text-3);font-size:13px;overflow:hidden;text-overflow:ellipsis}
     .nm{border:0;background:none;padding:0;font-weight:600;text-align:left;font-size:14px}
     .nowrap{white-space:nowrap}
-    .go{color:var(--text-3);width:32px}
+    .go{color:#98a2b3;width:32px}
     .scrim{position:fixed;inset:0;background:rgba(16,24,40,.4);z-index:70;animation:fade .15s}
-    .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);z-index:71;box-shadow:var(--sh-lg);display:flex;flex-direction:column;animation:slide .2s ease}
+    .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:#fff;z-index:71;box-shadow:var(--sh-lg);display:flex;flex-direction:column;animation:slide .2s ease}
     @keyframes slide{from{transform:translateX(24px);opacity:0}}
     .d-head{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid var(--line)}
     .d-head .who{flex:1}

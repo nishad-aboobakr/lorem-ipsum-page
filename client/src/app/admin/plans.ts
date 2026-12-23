@@ -144,12 +144,12 @@ const EMPTY: Draft = { id: null, name: '', description: '', rupees: null, durati
     .nowrap{white-space:nowrap}
     .acts{white-space:nowrap;text-align:right;width:90px}
     .scrim{position:fixed;inset:0;background:rgba(16,24,40,.4);z-index:70}
-    .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);z-index:71;box-shadow:var(--sh-lg);display:flex;flex-direction:column}
+    .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:#fff;z-index:71;box-shadow:var(--sh-lg);display:flex;flex-direction:column}
     .d-head{display:flex;align-items:center;justify-content:space-between;padding:20px;border-bottom:1px solid var(--line)}
     .d-head h2{font-size:17px;font-weight:600}
     .d-body{padding:20px;overflow-y:auto;display:flex;flex-direction:column}
     .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-    .presets .on{border-color:var(--brand-tx);color:var(--brand-tx);background:var(--brand-50)}
+    .presets .on{border-color:var(--brand);color:var(--brand-d);background:var(--brand-50)}
     .d-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
   `,
 })

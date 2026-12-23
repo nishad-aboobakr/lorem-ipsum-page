@@ -71,7 +71,7 @@ import { errorMessage } from '../../core/api-error';
   `,
   styles: `
     .who{display:flex;align-items:center;gap:16px}
-    .avatar{width:56px;height:56px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+    .avatar{width:56px;height:56px;border-radius:50%;background:var(--fg);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
     .card+.card{margin-top:16px}
     .mt{margin-top:14px}
     .mb{margin-bottom:14px}

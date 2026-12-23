@@ -102,7 +102,7 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
     .tag{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
     .big{font-size:clamp(18px,2.6vw,24px);font-weight:800;line-height:1.04;letter-spacing:-.03em;text-transform:uppercase}
     .cap{font-size:13px;line-height:1.35;opacity:.92}
-    .join{margin-top:56px;padding:32px;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:#fff;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .join{margin-top:56px;padding:32px;border-radius:20px;background:#101828;color:#fff;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
     .join h2{font-size:24px;font-weight:700;margin-bottom:6px}
     .join p{color:#d0d5dd;max-width:560px}
     .join-cta{display:flex;flex-direction:column;gap:8px;align-items:flex-start}

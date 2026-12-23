@@ -198,7 +198,7 @@ const DOCS: Record<string, Doc> = {
     p+p{margin-top:10px}
     ul{margin:0;padding-left:20px;color:var(--text-2);line-height:1.7;overflow-wrap:anywhere}
     li+li{margin-top:6px}
-    .contact a{color:var(--brand-tx);font-weight:600}
+    .contact a{color:var(--brand);font-weight:600}
     .more{display:flex;flex-wrap:wrap;gap:8px 20px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
     .more a{color:var(--text-3)}
     .more a:hover,.more a.on{color:var(--fg)}

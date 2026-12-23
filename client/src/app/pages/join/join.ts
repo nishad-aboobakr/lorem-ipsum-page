@@ -89,7 +89,7 @@ type RazorpayCtor = new (options: Record<string, unknown>) => {
     .plans{display:grid;gap:20px;max-width:760px;margin:0 auto}
     @media (min-width:720px){.plans{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
     .plan{display:flex;flex-direction:column;padding:28px}
-    .plan.main{border-color:var(--brand-tx);box-shadow:0 0 0 1px var(--brand),var(--sh-md)}
+    .plan.main{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand),var(--sh-md)}
     .plan h2{font-size:18px;font-weight:600}
     .amount{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px;flex-wrap:wrap}
     .amount strong{font-size:40px;font-weight:800;letter-spacing:-.03em}
