@@ -1,4 +1,4 @@
-// Christmas look for copycat.video: light snowfall and a candy-stripe line under the top edge.
+// Christmas look for copycat.video: light snowfall, a candy-stripe line under the top edge and a Santa cap on the home heading.
 // Shows only from Dec 24 to Dec 25, 2026 (India time) and switches itself off on Dec 26.
 // It never takes clicks (pointer-events: none) and skips the admin pages.
 (function () {
@@ -78,6 +78,35 @@
       if (canvas) requestAnimationFrame(frame);
       else setTimeout(function () { frame(0); }, 60000);
     }
+
+    // Santa cap on the first letter of the home page heading. Angular draws the heading after load
+    // and again after navigation, so this checks twice a second and adds the cap when it is missing.
+    var capSvg =
+      '<svg viewBox="0 0 100 80" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M12 60 C18 32 40 10 70 10 C84 10 92 20 90 32 C78 26 66 32 70 60 Z" fill="#e11d2e"/>' +
+      '<path d="M70 60 C66 32 78 26 90 32 C88 24 82 20 76 20 C70 28 66 42 66 60 Z" fill="#b9111f"/>' +
+      '<rect x="4" y="54" width="76" height="18" rx="9" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>' +
+      '<circle cx="90" cy="33" r="9" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>' +
+      '</svg>';
+    function cap() {
+      var off = Date.now() >= end;
+      var h1 = location.pathname === '/' ? document.querySelector('main h1') : null;
+      var old = document.querySelector('.cc-xmas-cap');
+      if (off || !h1) { if (old && (off || !h1)) old.remove(); return !off; }
+      if (old && old.parentNode === h1) return true;
+      if (old) old.remove();
+      if (getComputedStyle(h1).position === 'static') h1.style.position = 'relative';
+      var el = document.createElement('span');
+      el.className = 'cc-xmas-cap';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.cssText =
+        'position:absolute;left:-0.3em;top:-0.5em;width:0.85em;height:0.68em;pointer-events:none;' +
+        'transform:rotate(-16deg);transform-origin:50% 100%;line-height:0';
+      el.innerHTML = capSvg;
+      h1.appendChild(el);
+      return true;
+    }
+    if (cap()) { var capTimer = setInterval(function () { if (!cap()) clearInterval(capTimer); }, 500); }
 
     size();
     window.addEventListener('resize', size);
