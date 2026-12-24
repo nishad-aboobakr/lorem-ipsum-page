@@ -100,8 +100,8 @@
       el.className = 'cc-xmas-cap';
       el.setAttribute('aria-hidden', 'true');
       el.style.cssText =
-        'position:absolute;left:-0.3em;top:-0.5em;width:0.85em;height:0.68em;pointer-events:none;' +
-        'transform:rotate(-16deg);transform-origin:50% 100%;line-height:0';
+        'position:absolute;left:0.02em;top:-0.4em;width:0.72em;height:0.58em;pointer-events:none;' +
+        'transform:rotate(-12deg);transform-origin:50% 100%;line-height:0';
       el.innerHTML = capSvg;
       h1.appendChild(el);
       return true;
