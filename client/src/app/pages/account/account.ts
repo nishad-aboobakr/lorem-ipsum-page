@@ -54,7 +54,7 @@ import { errorMessage } from '../../core/api-error';
             <input type="checkbox" [checked]="!!user.newGuideEmails" [disabled]="prefBusy() || !user.emailVerified" (change)="setNewGuideEmails($any($event.target).checked)" />
             <span>
               <strong>New guides</strong>
-              <span class="muted block">One email when a new guide goes live. Every email has an unsubscribe link.</span>
+              <span class="muted block">An email when a new guide goes live, and other updates from copycat.video. Every email has an unsubscribe link.</span>
               @if (!user.emailVerified) { <span class="muted block">Confirm your email first to turn this on.</span> }
             </span>
           </label>

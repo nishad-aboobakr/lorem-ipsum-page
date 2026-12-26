@@ -177,7 +177,7 @@ export function newGuideEmail({ name, guide, link, unsubscribe }) {
     heading: guide.title,
     paragraphs,
     action: { href: link, label: "Open the guide" },
-    reason: "You're getting this because you turned on new-guide emails on copycat.video.",
+    reason: "You're getting this because you turned on emails from copycat.video.",
     unsubscribe,
   };
   return {

@@ -9,9 +9,10 @@ import { unsubscribeUrl } from "./signing.js";
 // Emails members once about each newly published guide.
 //
 // Guides are published from the admin dashboard and also by scripts that write to the database
-// directly, so this doesn't hang off the publish route: every few minutes it looks for published
-// guides that were never announced. Each guide is claimed with one atomic update, so it is
-// announced at most once, and editing, unpublishing or publishing it again never sends another.
+// directly, so this listens to the database itself (a MongoDB change stream): the moment any guide
+// becomes published, it sends. Nothing is checked on a timer. It also looks once when the server
+// starts, for guides published while it was down. Each guide is claimed with one atomic update, so
+// it is announced at most once, and editing, unpublishing or publishing it again never sends another.
 //
 // Who gets it: active members with a confirmed email who turned new-guide emails on.
 // Nobody is on by default, existing accounts included.
@@ -133,16 +134,23 @@ async function announceGuide(guide, mode) {
 }
 
 let running = false;
+let again = false;
 
-/** One pass: announces every guide that is due. Safe to call at any time. */
+/** One pass: announces every guide that is due. Safe to call at any time and from anywhere. */
 export async function announceDueGuides(now = Date.now()) {
   const { mode, problems } = announceSettings();
-  if (mode === "off" || problems.length || running || !dbReady()) return;
+  if (mode === "off" || problems.length || !dbReady()) return;
+  // A publish that comes in during a pass gets its own pass right after.
+  if (running) { again = true; return; }
   running = true;
   try {
-    for (let guide = await claimNext(now, mode); guide; guide = await claimNext(Date.now(), mode)) {
-      await announceGuide(guide, mode);
-    }
+    do {
+      again = false;
+      for (let guide = await claimNext(now, mode); guide; guide = await claimNext(Date.now(), mode)) {
+        await announceGuide(guide, mode);
+      }
+      now = Date.now();
+    } while (again);
   } catch (err) {
     console.error(`new-guide emails stopped: ${err.message}`);
   } finally {
@@ -150,12 +158,49 @@ export async function announceDueGuides(now = Date.now()) {
   }
 }
 
-/** Starts the check every few minutes. Logs once why it is off, if it is. */
+// Only events where a guide is published: a new published guide, or an update that sets status to published.
+const PUBLISHED_EVENTS = [{
+  $match: {
+    $or: [
+      { operationType: { $in: ["insert", "replace"] }, "fullDocument.status": "published" },
+      { operationType: "update", "updateDescription.updatedFields.status": "published" },
+    ],
+  },
+}];
+
+let stream = null;
+let retryMs = 30 * 1000;
+
+function watchPublishes() {
+  try {
+    stream = Guide.watch(PUBLISHED_EVENTS);
+  } catch (err) {
+    return reopenLater(err);
+  }
+  stream.on("change", () => {
+    retryMs = 30 * 1000;
+    announceDueGuides();
+  });
+  stream.on("error", (err) => reopenLater(err));
+}
+
+function reopenLater(err) {
+  console.error(`new-guide emails: lost the publish listener (${err.message}); trying again in ${Math.round(retryMs / 1000)} s`);
+  try { stream?.removeAllListeners(); stream?.close().catch(() => {}); } catch { /* already closed */ }
+  stream = null;
+  setTimeout(() => {
+    watchPublishes();
+    announceDueGuides(); // anything published while it wasn't listening
+  }, retryMs).unref();
+  retryMs = Math.min(retryMs * 2, 30 * 60 * 1000);
+}
+
+/** Starts listening for publishes once the database is connected. Logs once why it is off, if it is. */
 export function startAnnouncer() {
   const { mode, problems } = announceSettings();
   if (mode === "off") return console.log("new-guide emails: off");
   if (problems.length) return console.warn(`new-guide emails: off, ${problems.join("; ")}`);
   console.log(`new-guide emails: ${mode}, guides first published after ${config.newGuideEmails.since.toISOString()}`);
-  setTimeout(() => announceDueGuides(), 30 * 1000).unref();
-  setInterval(() => announceDueGuides(), config.newGuideEmails.everyMs).unref();
+  watchPublishes();
+  announceDueGuides(); // guides published while the server was down
 }

@@ -8,7 +8,7 @@ type Doc = { title: string; intro: string; sections: Section[] };
 const OWNER = 'Nishad';
 const PLACE = 'Kuttippuram, Kerala, India';
 export const CONTACT_EMAIL = 'mail.nishadaboobaker@gmail.com';
-const UPDATED = '15 December 2026';
+const UPDATED = '26 December 2026';
 
 const DOCS: Record<string, Doc> = {
   privacy: {
@@ -30,6 +30,7 @@ const DOCS: Record<string, Doc> = {
         list: [
           'To run your account and give you access to the guides you paid for.',
           'To send account emails, such as password reset links.',
+          'If you choose to get emails from us, to send you new guides and other promotional emails about copycat.video. You can unsubscribe at any time.',
           'To answer you when you write to us.',
           'To keep the site safe and stop misuse.',
         ],
@@ -96,6 +97,14 @@ const DOCS: Record<string, Doc> = {
           'Payments are handled by Razorpay. Prices are shown on the Join page before you pay.',
           'Access is digital and starts as soon as your payment is confirmed. Nothing is shipped.',
           'All payments are final, as set out in our refund policy.',
+        ],
+      },
+      {
+        h: 'Emails from us',
+        list: [
+          'We send account emails, such as confirmation and password reset links, to the address on your account.',
+          'If you tick the box at sign-up or turn on emails on your account page, we may use your email address to send you new guides and other promotional emails about copycat.video.',
+          'Every promotional email has an unsubscribe link. You can also turn these emails off on your account page at any time.',
         ],
       },
       {

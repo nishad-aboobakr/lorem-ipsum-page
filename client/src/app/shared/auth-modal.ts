@@ -94,7 +94,7 @@ import { Icon } from './icon';
               @if (mode === 'signup') {
                 <label class="optin">
                   <input type="checkbox" name="newGuideEmails" [(ngModel)]="newGuideEmails" />
-                  <span>Email me when a new guide goes live. You can stop any time.</span>
+                  <span>Email me new guides and other updates from copycat.video. You can unsubscribe any time.</span>
                 </label>
               }
               @if (error()) { <div class="alert alert-error mb" role="alert"><app-icon name="alert" [size]="16" />{{ error() }}</div> }

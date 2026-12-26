@@ -19,7 +19,6 @@ export const config = {
     mode: (process.env.NEW_GUIDE_EMAILS || "off").trim().toLowerCase(),
     testTo: (process.env.NEW_GUIDE_EMAILS_TEST_TO || "").trim().toLowerCase(),
     since: process.env.NEW_GUIDE_EMAILS_SINCE ? new Date(process.env.NEW_GUIDE_EMAILS_SINCE) : null,
-    everyMs: Math.max(1, Number(process.env.NEW_GUIDE_EMAILS_EVERY_MIN || 5)) * 60 * 1000,
     gapMs: Math.max(100, Number(process.env.NEW_GUIDE_EMAILS_GAP_MS || 600)),
   },
   mail: {

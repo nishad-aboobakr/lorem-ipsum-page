@@ -5,6 +5,7 @@ import { Category } from "../models/Category.js";
 import { asyncHandler, HttpError } from "../middleware/errors.js";
 import { escapeRegex, imageRef, slugify, str, url } from "../lib/text.js";
 import { Image, IMAGE_PATH_RE } from "../models/Image.js";
+import { announceDueGuides } from "../lib/announce.js";
 
 const router = Router();
 const MAX_ITEMS = 50;
@@ -201,6 +202,8 @@ router.post("/:id/publish", asyncHandler(async (req, res) => {
   guide.updatedBy = req.user._id;
   await guide.save();
   res.json({ guide: guide.toAdmin() });
+  // The database listener sends it too; this is a second trigger in case the listener is down. It sends once either way.
+  announceDueGuides();
 }));
 
 router.post("/:id/unpublish", asyncHandler(async (req, res) => {
