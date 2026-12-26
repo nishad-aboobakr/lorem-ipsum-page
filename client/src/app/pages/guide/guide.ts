@@ -55,7 +55,7 @@ import { GuideSections } from '../../shared/guide-sections';
 
           <div class="intro">
             <div class="meta">
-              @if (g.access === 'free') { <span class="badge badge-free">Free guide</span> } @else if (g.locked) { <span class="badge plain">Locked</span> }
+              @if (g.locked) { <span class="badge plain">Locked</span> }
               @if (g.category) { <span class="badge plain">{{ g.category.name }}</span> }
               @if (g.updatedAt || g.publishedAt) { <span class="badge plain muted-b">Checked {{ (g.updatedAt || g.publishedAt) | date: 'MMM d, y' }}</span> }
             </div>
@@ -160,7 +160,6 @@ import { GuideSections } from '../../shared/guide-sections';
     .meta{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
     h1{font-size:clamp(30px,4.8vw,46px);font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-bottom:14px}
     .lead{font-size:17px;color:var(--text-2);max-width:620px}
-    .badge-free{background:var(--brand);color:#fff;font-weight:700}
     .muted-b{color:var(--text-2)}
     .free-box{margin-top:20px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--canvas);max-width:620px;display:flex;flex-direction:column;gap:8px}
     .fb-lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)}

@@ -23,8 +23,7 @@ const COVERS: [string, string][] = [
       <span class="cover" [style.background]="cover()[0]" [style.color]="cover()[1]">
         @if (g.posterUrl) { <img [src]="poster()" alt="" loading="lazy" /> }
         <span class="badges">
-          @if (g.access === 'free') { <span class="tag tag-free">FREE</span> }
-          @else if (g.locked) { <span class="tag tag-plain"><app-icon name="lock" [size]="11" />Locked</span> }
+          @if (g.locked) { <span class="tag tag-plain"><app-icon name="lock" [size]="11" />Locked</span> }
           @if (g.freeUntil) { <span class="tag tag-plain">Ends {{ g.freeUntil | date: 'MMM d' }}</span> }
           @if (g.saved) { <span class="tag tag-plain"><app-icon name="bookmark" [size]="11" />Saved</span> }
         </span>
@@ -45,7 +44,6 @@ const COVERS: [string, string][] = [
     .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
     .badges{position:relative;display:flex;gap:6px;flex-wrap:wrap}
     .tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
-    .tag-free{background:var(--brand);color:#fff}
     .tag-plain{background:#fff;color:var(--fg);border:1px solid var(--line-2)}
     .big{position:relative;font-size:clamp(17px,2.2vw,22px);font-weight:800;line-height:1.08;letter-spacing:-.03em}
     .name{font-size:16px;font-weight:700;line-height:1.3;color:var(--fg)}

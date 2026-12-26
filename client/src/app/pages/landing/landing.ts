@@ -41,7 +41,6 @@ const ABOUT =
               <img class="today-img" [src]="media(t.posterUrl)" alt="" />
             } @else {
               <span class="today-cover">
-                <span class="tag-red">FREE</span>
                 <span class="today-title">{{ t.title }}</span>
               </span>
             }
@@ -54,7 +53,7 @@ const ABOUT =
         } @else {
           <div class="today today-empty" aria-hidden="true">
             <span class="today-lbl">Newest guide</span>
-            <span class="today-cover"><span class="tag-red">FREE</span><span class="today-title">One free AI tool, every day</span></span>
+            <span class="today-cover"><span class="today-title">One free AI tool, every day</span></span>
           </div>
         }
       </div>
@@ -160,7 +159,6 @@ const ABOUT =
     .today-lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
     .today-img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 20%;border-radius:14px;background:var(--fg);border:1px solid var(--line)}
     .today-cover{aspect-ratio:1/1;border-radius:16px;background:var(--fg);color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between}
-    .tag-red{align-self:flex-start;background:var(--brand);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
     .today-title{font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.03em}
     .today-name{font-size:17px;font-weight:700;line-height:1.25}
     .today-meta{font-size:14px;color:var(--text-2);margin-top:-6px}
