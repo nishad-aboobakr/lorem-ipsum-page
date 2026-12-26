@@ -91,6 +91,12 @@ import { Icon } from './icon';
                 </div>
                 @if (mode === 'signup') { <span class="hint">At least 8 characters.</span> }
               </div>
+              @if (mode === 'signup') {
+                <label class="optin">
+                  <input type="checkbox" name="newGuideEmails" [(ngModel)]="newGuideEmails" />
+                  <span>Email me when a new guide goes live. You can stop any time.</span>
+                </label>
+              }
               @if (error()) { <div class="alert alert-error mb" role="alert"><app-icon name="alert" [size]="16" />{{ error() }}</div> }
               <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="busy()">{{ label() }}</button>
             </form>
@@ -123,6 +129,8 @@ import { Icon } from './icon';
     .foot{text-align:center;font-size:14px;color:var(--text-3);margin-top:18px}
     .alert{line-height:1.45}
     .code{font-size:22px;letter-spacing:.3em;text-align:center;font-weight:700}
+    .optin{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text-2);margin:-4px 0 16px;cursor:pointer;line-height:1.45}
+    .optin input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--brand)}
     .small-note{font-size:13px;color:var(--text-3);text-align:center;margin-top:12px}
   `,
 })
@@ -134,6 +142,7 @@ export class AuthModal {
   protected name = '';
   protected email = '';
   protected password = '';
+  protected newGuideEmails = false;
   protected busy = signal(false);
   protected error = signal('');
   protected sent = signal(false);
@@ -215,9 +224,10 @@ export class AuthModal {
     this.busy.set(true);
     try {
       if (mode === 'signup') {
-        await this.auth.signUp(this.name.trim(), this.email.trim(), this.password);
+        await this.auth.signUp(this.name.trim(), this.email.trim(), this.password, this.newGuideEmails);
         this.joined.set(this.email.trim());
         this.name = this.password = '';
+        this.newGuideEmails = false;
         return;
       }
       const res = await this.auth.signIn(this.email.trim(), this.password);

@@ -49,6 +49,19 @@ import { errorMessage } from '../../core/api-error';
         </section>
 
         <section class="card">
+          <div class="card-head"><h2>Emails</h2></div>
+          <label class="optin">
+            <input type="checkbox" [checked]="!!user.newGuideEmails" [disabled]="prefBusy() || !user.emailVerified" (change)="setNewGuideEmails($any($event.target).checked)" />
+            <span>
+              <strong>New guides</strong>
+              <span class="muted block">One email when a new guide goes live. Every email has an unsubscribe link.</span>
+              @if (!user.emailVerified) { <span class="muted block">Confirm your email first to turn this on.</span> }
+            </span>
+          </label>
+          @if (prefMessage()) { <div class="alert mt" [class.alert-ok]="prefOk()" [class.alert-error]="!prefOk()" role="status">{{ prefMessage() }}</div> }
+        </section>
+
+        <section class="card">
           <div class="card-head"><h2>Change password</h2></div>
           <form (ngSubmit)="changePassword()" novalidate class="pwform">
             <div class="field">
@@ -77,6 +90,9 @@ import { errorMessage } from '../../core/api-error';
     dt{color:var(--text-3)}
     dd{margin:0;font-weight:500;word-break:break-word}
     .pwform{max-width:420px}
+    .optin{display:flex;gap:12px;align-items:flex-start;font-size:14px;cursor:pointer;line-height:1.5}
+    .optin input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--brand)}
+    .block{display:block}
   `,
 })
 export class Account {
@@ -87,6 +103,24 @@ export class Account {
   protected busy = signal(false);
   protected ok = signal(false);
   protected message = signal('');
+  protected prefBusy = signal(false);
+  protected prefOk = signal(false);
+  protected prefMessage = signal('');
+
+  async setNewGuideEmails(on: boolean): Promise<void> {
+    this.prefMessage.set('');
+    this.prefBusy.set(true);
+    try {
+      await this.auth.setNewGuideEmails(on);
+      this.prefOk.set(true);
+      this.prefMessage.set(on ? "You'll get an email when a new guide goes live." : 'New-guide emails are off.');
+    } catch (err) {
+      this.prefOk.set(false);
+      this.prefMessage.set(errorMessage(err));
+    } finally {
+      this.prefBusy.set(false);
+    }
+  }
 
   async changePassword(): Promise<void> {
     this.message.set('');

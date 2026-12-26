@@ -51,8 +51,15 @@ export class AuthService {
   }
 
   /** Starts a sign-up. Nothing is signed in until the emailed link is used. */
-  async signUp(name: string, email: string, password: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${API_BASE}/api/auth/signup`, { name, email, password }));
+  async signUp(name: string, email: string, password: string, newGuideEmails = false): Promise<void> {
+    await firstValueFrom(this.http.post(`${API_BASE}/api/auth/signup`, { name, email, password, newGuideEmails }));
+  }
+
+  /** Turns the email about each new guide on or off. */
+  async setNewGuideEmails(on: boolean): Promise<User> {
+    const { user } = await firstValueFrom(this.http.put<{ user: User }>(`${API_BASE}/api/me/email-prefs`, { newGuides: on }));
+    this.setUser(user);
+    return user;
   }
 
   /** Changing the password signs out other devices, so the fresh session is kept here. */

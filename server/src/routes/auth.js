@@ -79,6 +79,8 @@ router.post("/signup", signupLimiter, limiter, ready, asyncHandler(async (req, r
   const name = String(req.body?.name || "").trim();
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
+  // The unticked "email me about new guides" box on the sign-up form. Mails only go once the email is confirmed.
+  const newGuides = req.body?.newGuideEmails === true;
   if (!name) throw new HttpError(400, "Please enter your name.", "invalid");
   if (name.length > 80) throw new HttpError(400, "Name is too long.", "invalid");
   if (!EMAIL_RE.test(email)) throw new HttpError(400, "Please enter a valid email.", "invalid");
@@ -90,7 +92,9 @@ router.post("/signup", signupLimiter, limiter, ready, asyncHandler(async (req, r
     if (!canSendSignupMail(email)) return;
     const existing = await User.findOne({ email });
     if (!existing) {
-      const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, 12), emailVerified: false });
+      const user = new User({ name, email, passwordHash: await bcrypt.hash(password, 12), emailVerified: false });
+      if (newGuides) user.setNewGuideEmails(true, "signup");
+      await user.save();
       await sendVerifyEmail(user);
     } else if (existing.status !== "active") {
       return;
@@ -98,6 +102,7 @@ router.post("/signup", signupLimiter, limiter, ready, asyncHandler(async (req, r
       // Never confirmed: the newest sign-up wins, and only its link works.
       existing.name = name;
       existing.passwordHash = await bcrypt.hash(password, 12);
+      if (Boolean(existing.emailPrefs?.newGuides) !== newGuides) existing.setNewGuideEmails(newGuides, "signup");
       markPasswordChanged(existing);
       await sendVerifyEmail(existing);
     } else {

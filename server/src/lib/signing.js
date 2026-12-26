@@ -27,3 +27,20 @@ export function validImageSignature(id, e, s) {
 
 /** Seconds until a signed link runs out. */
 export const secondsLeft = (e) => Math.max(0, Math.floor((Number(e) - Date.now()) / 1000));
+
+// Unsubscribe links in emails. They carry the member's id and a signature, never expire,
+// and only ever turn emails off, so a leaked link can't do more than that.
+const signUnsub = (userId) => crypto.createHmac("sha256", config.jwtSecret).update(`unsubscribe:new-guides:${userId}`).digest("hex");
+
+/** The one-click unsubscribe address for a member, answered by the API itself. */
+export function unsubscribeUrl(userId) {
+  const id = String(userId);
+  return `${config.apiUrl}/api/email/unsubscribe?u=${id}&s=${signUnsub(id)}`;
+}
+
+/** True when the unsubscribe signature matches the member id. */
+export function validUnsubscribe(u, s) {
+  if (typeof u !== "string" || !/^[a-f0-9]{24}$/.test(u)) return false;
+  if (typeof s !== "string" || !/^[a-f0-9]{64}$/.test(s)) return false;
+  return crypto.timingSafeEqual(Buffer.from(signUnsub(u), "hex"), Buffer.from(s, "hex"));
+}

@@ -41,4 +41,16 @@ router.delete("/saved/:guideId", asyncHandler(async (req, res) => {
   res.json({ saved: false });
 }));
 
+// New-guide emails: on only when the member turns them on here (or ticks the box at sign-up).
+router.put("/email-prefs", asyncHandler(async (req, res) => {
+  const value = req.body?.newGuides;
+  if (typeof value !== "boolean") throw new HttpError(400, "newGuides must be true or false.", "invalid");
+  if (value && !req.user.isEmailVerified()) throw new HttpError(400, "Confirm your email first, then turn this on.", "unverified");
+  if (Boolean(req.user.emailPrefs?.newGuides) !== value) {
+    req.user.setNewGuideEmails(value, "account");
+    await req.user.save();
+  }
+  res.json({ user: req.user.toPublic() });
+}));
+
 export default router;

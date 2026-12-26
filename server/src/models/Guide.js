@@ -81,6 +81,19 @@ const guideSchema = new mongoose.Schema(
     freeUntil: { type: Date, default: null },
     status: { type: String, enum: ["draft", "published"], default: "draft" },
     publishedAt: { type: Date, default: null },
+    // The one email to members about this guide. state stays null until it is first sent; once set,
+    // the guide is never announced again, even if it is unpublished and published again.
+    announce: {
+      state: { type: String, enum: ["sending", "sent", "skipped", null], default: null },
+      startedAt: { type: Date, default: null },
+      finishedAt: { type: Date, default: null },
+      // Members are mailed in _id order; lastUserId lets a stopped send carry on without mailing anyone twice.
+      lastUserId: { type: mongoose.Schema.Types.ObjectId, default: null },
+      sent: { type: Number, default: 0 },
+      failed: { type: Number, default: 0 },
+      // log or test: only a trial ran, so members can still get the real email once sending is on.
+      mode: { type: String, enum: ["log", "test", "on", null], default: null },
+    },
     // Pictures only, no video files: posterUrl is the final video's thumbnail,
     // beforeUrl an optional picture of the starting clip. Each is /api/images/<id> or an https link.
     media: {
@@ -145,6 +158,7 @@ guideSchema.methods.toAdmin = function toAdmin() {
     freeUntil: this.freeUntil || null,
     status: this.status,
     publishedAt: this.publishedAt,
+    announce: { state: this.announce?.state || null, sent: this.announce?.sent || 0, finishedAt: this.announce?.finishedAt || null },
     media: { posterUrl: signImage(this.media?.posterUrl), beforeUrl: signImage(this.media?.beforeUrl), reelUrl: this.media?.reelUrl || "" },
     prompts: this.prompts.map((p) => ({ id: p._id.toString(), label: p.label, tool: p.tool, text: p.text })),
     steps: this.steps.map((s) => ({ id: s._id.toString(), title: s.title, body: s.body, tool: s.tool })),

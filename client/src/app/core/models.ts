@@ -7,6 +7,8 @@ export interface User {
   role: Role;
   /** False until the member opens the confirmation link. Older accounts count as confirmed. */
   emailVerified: boolean;
+  /** True when the member asked for an email each time a new guide goes live. */
+  newGuideEmails?: boolean;
   access: { active: boolean; plan: string | null; endsAt: string | null };
   createdAt?: string;
 }

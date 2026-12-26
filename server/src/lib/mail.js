@@ -16,17 +16,22 @@ async function post(url, headers, body) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10000),
   });
-  if (!res.ok) throw new Error(`Mail provider answered ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`Mail provider answered ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
 }
 
-export async function sendMail({ to, subject, text, html }) {
+export async function sendMail({ to, subject, text, html, headers }) {
   if (!mailReady()) return false;
   const { provider, apiKey, from } = config.mail;
   if (provider === "resend") {
-    await post("https://api.resend.com/emails", { Authorization: `Bearer ${apiKey}` }, { from, to: [to], subject, text, html });
+    await post("https://api.resend.com/emails", { Authorization: `Bearer ${apiKey}` }, { from, to: [to], subject, text, html, ...(headers ? { headers } : {}) });
   } else if (provider === "brevo") {
     await post("https://api.brevo.com/v3/smtp/email", { "api-key": apiKey, accept: "application/json" }, {
       sender: parseFrom(from), to: [{ email: to }], subject, textContent: text, htmlContent: html,
+      ...(headers ? { headers } : {}),
     });
   } else {
     throw new Error(`Unknown MAIL_PROVIDER ${provider}`);

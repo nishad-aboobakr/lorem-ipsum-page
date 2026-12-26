@@ -19,7 +19,7 @@ function button(href, label) {
  * layout({ preheader, heading, paragraphs, action: { href, label }, note, reason })
  * paragraphs and note are plain text; everything is escaped here.
  */
-export function layout({ preheader = "", heading, paragraphs = [], code, action, note, reason }) {
+export function layout({ preheader = "", heading, paragraphs = [], code, action, note, reason, unsubscribe }) {
   const app = config.appUrl;
   const host = app.replace(/^https?:\/\//, "");
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font:400 15px/1.6 ${FONT};color:#475467">${esc(p)}</p>`).join("");
@@ -60,6 +60,7 @@ export function layout({ preheader = "", heading, paragraphs = [], code, action,
     </td></tr>
     <tr><td style="padding:24px 8px 0;font:400 12px/1.6 ${FONT};color:#98a2b3;text-align:center">
       ${reason ? `${esc(reason)}<br>` : ""}
+      ${unsubscribe ? `<a href="${esc(unsubscribe)}" style="color:#667085;text-decoration:underline">Unsubscribe from new-guide emails</a><br>` : ""}
       <a href="${esc(app)}" style="color:#667085;text-decoration:none">${esc(host)}</a>
       &nbsp;·&nbsp;<a href="${esc(app)}/privacy" style="color:#667085;text-decoration:none">Privacy</a>
       &nbsp;·&nbsp;<a href="${esc(app)}/terms" style="color:#667085;text-decoration:none">Terms</a><br>
@@ -72,13 +73,14 @@ export function layout({ preheader = "", heading, paragraphs = [], code, action,
 }
 
 /** Plain-text twin for mail apps that don't show HTML. */
-export function plain({ heading, paragraphs = [], code, action, note, reason }) {
+export function plain({ heading, paragraphs = [], code, action, note, reason, unsubscribe }) {
   const parts = [heading, "", ...paragraphs.flatMap((p) => [p, ""])];
   if (code) parts.push(code, "");
   if (action) parts.push(`${action.label}: ${action.href}`, "");
   if (note) parts.push(note, "");
   parts.push("—", "copycat.video");
   if (reason) parts.push(reason);
+  if (unsubscribe) parts.push(`Unsubscribe: ${unsubscribe}`);
   return parts.join("\n");
 }
 
@@ -159,6 +161,27 @@ export function signinCodeEmail({ name, code, minutes }) {
   };
   return {
     subject: `${code} is your copycat.video sign-in code`,
+    html: layout(content),
+    text: plain(content),
+  };
+}
+
+/** Sent once per guide to members who turned on new-guide emails. */
+export function newGuideEmail({ name, guide, link, unsubscribe }) {
+  const first = String(name || "").trim().split(/\s+/)[0] || "there";
+  const paragraphs = [`Hi ${first},`, "A new guide just went live on copycat.video."];
+  if (guide.summary) paragraphs.push(guide.summary);
+  if (guide.freeNote) paragraphs.push(`What's free: ${guide.freeNote}`);
+  const content = {
+    preheader: guide.summary || "A new step-by-step guide is up on copycat.video.",
+    heading: guide.title,
+    paragraphs,
+    action: { href: link, label: "Open the guide" },
+    reason: "You're getting this because you turned on new-guide emails on copycat.video.",
+    unsubscribe,
+  };
+  return {
+    subject: `New guide: ${guide.title}`,
     html: layout(content),
     text: plain(content),
   };

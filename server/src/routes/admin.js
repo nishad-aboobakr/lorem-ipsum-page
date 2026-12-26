@@ -21,15 +21,16 @@ router.use("/payments", paymentRoutes);
 
 router.get("/stats", asyncHandler(async (req, res) => {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const [users, admins, activeMembers, newThisWeek, guides, published] = await Promise.all([
+  const [users, admins, activeMembers, newThisWeek, guides, published, newGuideSubscribers] = await Promise.all([
     User.countDocuments(),
     User.countDocuments({ role: "admin" }),
     User.countDocuments({ "access.endsAt": { $gt: new Date() } }),
     User.countDocuments({ createdAt: { $gte: weekAgo } }),
     Guide.countDocuments(),
     Guide.countDocuments({ status: "published" }),
+    User.countDocuments({ "emailPrefs.newGuides": true, status: "active", emailVerified: { $ne: false } }),
   ]);
-  res.json({ users, admins, activeMembers, newThisWeek, guides, published });
+  res.json({ users, admins, activeMembers, newThisWeek, guides, published, newGuideSubscribers });
 }));
 
 export default router;

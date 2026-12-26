@@ -16,6 +16,14 @@ Express + MongoDB (Atlas) API for copycat.in. Plan and architecture: see the "co
 - `JWT_SECRET` – long random string used to sign login tokens
 - `ALLOWED_ORIGINS` – comma-separated front-end origins (default: https://lorem-ipsum-page.vercel.app)
 - `ADMIN_EMAILS` – comma-separated emails that become admin when they sign up or sign in
+- `API_URL` – the API's own address, used in unsubscribe links (default: https://api.copycat.video)
+- `NEW_GUIDE_EMAILS` – `off` (default), `log` (write the mail to the log, send none), `test` (send only to `NEW_GUIDE_EMAILS_TEST_TO`) or `on`
+- `NEW_GUIDE_EMAILS_SINCE` – ISO time; only guides first published after it are announced (needed unless off)
+- `NEW_GUIDE_EMAILS_TEST_TO` – the one address that gets mail in test mode
+- `NEW_GUIDE_EMAILS_EVERY_MIN` (default 5), `NEW_GUIDE_EMAILS_GAP_MS` (default 600) – how often it checks, and the pause between mails
+
+## New-guide emails
+Every few minutes the server looks for guides that went published in the last 3 days, after `NEW_GUIDE_EMAILS_SINCE`, and were never announced (whether they were published from the dashboard or written straight to the database). Each guide is claimed once, so edits, unpublishing and publishing again never send a second mail. It goes only to active members with a confirmed email who turned "New guides" on, at sign-up (an unticked box) or on the account page; nobody is on by default. Every mail has an unsubscribe link and one-click `List-Unsubscribe` headers.
 
 ## Endpoints
 - `GET /health`
@@ -26,6 +34,8 @@ Express + MongoDB (Atlas) API for copycat.in. Plan and architecture: see the "co
 - `GET /api/categories` – categories that have published guides
 - `GET /api/guides` – published guides; takes `category` (slug), `q`, `access=free`, `page`, `limit`
 - `GET /api/guides/:slug` – one guide; a members-only guide leaves out its video, prompts and steps unless the reader has access
+- `PUT /api/me/email-prefs` `{ newGuides: true|false }` (Bearer token)
+- `GET|POST /api/email/unsubscribe?u=<id>&s=<signature>` – one-click unsubscribe from new-guide emails
 - `GET /api/me/saved`, `PUT|DELETE /api/me/saved/:guideId` (Bearer token)
 - `GET /api/admin/stats` (admin)
 - `GET|POST /api/admin/guides`, `GET|PATCH|DELETE /api/admin/guides/:id` (admin; list takes `status`, `category`, `q`, `page`, `limit`)

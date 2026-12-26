@@ -28,6 +28,13 @@ const userSchema = new mongoose.Schema({
   signinCodeTries: { type: Number, default: 0 },
   // Sign-ins issued before this time stop working (set when the password changes).
   passwordChangedAt: { type: Date, default: null },
+  // Emails about new guides. Off until the member turns them on (at sign-up or on the account page).
+  emailPrefs: {
+    newGuides: { type: Boolean, default: false },
+    // When and where they last turned them on or off, as a record of consent.
+    newGuidesChangedAt: { type: Date, default: null },
+    newGuidesSource: { type: String, enum: ["signup", "account", "unsubscribe", null], default: null },
+  },
   savedGuides: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Guide" }], default: [] },
 }, { timestamps: true });
 
@@ -40,6 +47,13 @@ userSchema.methods.isEmailVerified = function () {
   return this.emailVerified !== false;
 };
 
+/** Turns new-guide emails on or off and records when and from where. */
+userSchema.methods.setNewGuideEmails = function (on, source) {
+  this.set("emailPrefs.newGuides", Boolean(on));
+  this.set("emailPrefs.newGuidesChangedAt", new Date());
+  this.set("emailPrefs.newGuidesSource", source);
+};
+
 userSchema.methods.toPublic = function () {
   return {
     id: this._id,
@@ -47,6 +61,7 @@ userSchema.methods.toPublic = function () {
     email: this.email,
     role: this.role,
     emailVerified: this.isEmailVerified(),
+    newGuideEmails: Boolean(this.emailPrefs?.newGuides),
     access: {
       active: this.hasActiveAccess(),
       plan: this.access?.plan || null,
@@ -55,5 +70,7 @@ userSchema.methods.toPublic = function () {
     createdAt: this.createdAt,
   };
 };
+
+userSchema.index({ "emailPrefs.newGuides": 1, _id: 1 });
 
 export const User = mongoose.models.User || mongoose.model("User", userSchema);

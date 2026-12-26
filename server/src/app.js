@@ -6,6 +6,7 @@ import adminRoutes from "./routes/admin.js";
 import guideRoutes from "./routes/guides.js";
 import seoRoutes from "./routes/seo.js";
 import meRoutes from "./routes/me.js";
+import emailRoutes from "./routes/email.js";
 import imageRoutes from "./routes/images.js";
 import paymentRoutes, { webhookRouter } from "./routes/payments.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
@@ -79,6 +80,7 @@ export function createApp() {
   app.use("/api/auth", authRoutes);
   app.use("/api/admin", adminRoutes);
   app.use("/api/me", meRoutes);
+  app.use("/api/email", emailRoutes);
   app.use("/api/images", imageRoutes);
   app.use("/api", paymentRoutes);
   app.use("/api", guideRoutes);
