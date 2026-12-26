@@ -67,7 +67,7 @@ import { GuideSections } from '../../shared/guide-sections';
                 @if (g.freeNote || g.freeUntil) {
                   <span class="fb-lbl">What's free</span>
                   @if (g.freeNote) { <p class="fb-note">{{ g.freeNote }}</p> }
-                  @if (g.freeUntil) { <p class="fb-until"><app-icon name="clock" [size]="15" />Free until {{ g.freeUntil | date: 'MMMM d, y' }}</p> }
+                  @if (g.freeUntil) { <p class="fb-until"><app-icon name="clock" [size]="15" />Offer ends {{ g.freeUntil | date: 'MMMM d, y' }}</p> }
                 }
                 @if (g.tools.length) {
                   <div class="tools"><span class="t-label">Tools</span>@for (t of g.tools; track t) { <span class="chip">{{ t }}</span> }</div>

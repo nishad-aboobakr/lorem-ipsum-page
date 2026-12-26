@@ -25,7 +25,7 @@ const COVERS: [string, string][] = [
         <span class="badges">
           @if (g.access === 'free') { <span class="tag tag-free">FREE</span> }
           @else if (g.locked) { <span class="tag tag-plain"><app-icon name="lock" [size]="11" />Locked</span> }
-          @if (g.freeUntil) { <span class="tag tag-plain">Until {{ g.freeUntil | date: 'MMM d' }}</span> }
+          @if (g.freeUntil) { <span class="tag tag-plain">Ends {{ g.freeUntil | date: 'MMM d' }}</span> }
           @if (g.saved) { <span class="tag tag-plain"><app-icon name="bookmark" [size]="11" />Saved</span> }
         </span>
         @if (!g.posterUrl) { <span class="big">{{ g.title }}</span> }
@@ -50,7 +50,8 @@ const COVERS: [string, string][] = [
     .big{position:relative;font-size:clamp(17px,2.2vw,22px);font-weight:800;line-height:1.08;letter-spacing:-.03em}
     .name{font-size:16px;font-weight:700;line-height:1.3;color:var(--fg)}
     .line{font-size:14px;color:var(--text-2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .meta{display:flex;gap:6px;font-size:13px;color:var(--text-3)}
+    .meta{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:13px;color:var(--text-3)}
+    .meta>*{white-space:nowrap}
     .meta strong{color:var(--fg);font-weight:600}
     @media (max-width:520px){.cover{padding:10px;border-radius:14px}.tag{font-size:10px;padding:2px 7px}.big{font-size:15px}.name{font-size:15px}.line{font-size:13px}}
   `,

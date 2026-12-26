@@ -368,7 +368,7 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
               <input id="freeNote" name="freeNote" [(ngModel)]="draft.freeNote" maxlength="160" placeholder="For example: ₹100 free credit, no card" />
             </div>
             <div class="field">
-              <label for="freeUntil">Free until (leave empty if it doesn't end)</label>
+              <label for="freeUntil">Offer ends (leave empty if it doesn't end)</label>
               <input id="freeUntil" name="freeUntil" type="date" [ngModel]="draft.freeUntil" (ngModelChange)="draft.freeUntil = $event || null" />
             </div>
             @if (!isNew()) {
