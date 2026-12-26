@@ -52,6 +52,15 @@ import { Icon } from './icon';
             <div class="alert alert-ok"><app-icon name="mail" />We've sent a confirmation link to {{ joined() }}. Open it to finish creating your account. It works for 48 hours, so check your spam folder too.</div>
             <p class="small-note">Already have an account with this email? We've sent sign-in help there instead.</p>
             <button type="button" class="btn btn-secondary btn-block mt" (click)="switch('signin')">Back to sign in</button>
+          } @else if (mode === 'signup' && askUpdates()) {
+            <div class="ask" role="alertdialog" aria-labelledby="askTitle" aria-describedby="askText">
+              <h3 id="askTitle">Do you want to receive updates?</h3>
+              <p id="askText">We'll email you when a new guide goes live, plus other updates from copycat.video. You can unsubscribe any time.</p>
+              @if (error()) { <div class="alert alert-error mb" role="alert"><app-icon name="alert" [size]="16" />{{ error() }}</div> }
+              <button #askYes type="button" class="btn btn-primary btn-block btn-lg" [disabled]="busy()" (click)="answerUpdates(true)">{{ busy() ? 'Please wait…' : 'Yes, email me' }}</button>
+              <button type="button" class="btn btn-secondary btn-block mt" [disabled]="busy()" (click)="answerUpdates(false)">No thanks</button>
+            </div>
+            <p class="foot"><button type="button" class="link" [disabled]="busy()" (click)="askUpdates.set(false)">Back</button></p>
           } @else if (mode === 'signin' && codeStep(); as step) {
             <div class="alert alert-ok mb"><app-icon name="mail" />{{ step.resent ? 'We sent' : 'We recently sent' }} a 6-digit code to {{ step.email }}. It works for {{ step.minutes }} minutes, so check your spam folder too.</div>
             <form (ngSubmit)="sendCode(step)" novalidate>
@@ -131,6 +140,9 @@ import { Icon } from './icon';
     .code{font-size:22px;letter-spacing:.3em;text-align:center;font-weight:700}
     .optin{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text-2);margin:-4px 0 16px;cursor:pointer;line-height:1.45}
     .optin input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--brand)}
+    .ask{text-align:center}
+    .ask h3{font-size:18px;font-weight:700;margin:0 0 8px}
+    .ask p{font-size:14px;color:var(--text-2);margin:0 0 20px;line-height:1.5}
     .small-note{font-size:13px;color:var(--text-3);text-align:center;margin-top:12px}
   `,
 })
@@ -143,6 +155,8 @@ export class AuthModal {
   protected email = '';
   protected password = '';
   protected newGuideEmails = false;
+  /** Shown once when someone signs up without ticking the updates box. */
+  protected askUpdates = signal(false);
   protected busy = signal(false);
   protected error = signal('');
   protected sent = signal(false);
@@ -159,16 +173,17 @@ export class AuthModal {
   private emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
   private first = viewChild<ElementRef<HTMLInputElement>>('first');
   private codeInput = viewChild<ElementRef<HTMLInputElement>>('codeInput');
+  private askYes = viewChild<ElementRef<HTMLButtonElement>>('askYes');
 
   constructor() {
     effect(() => {
-      const el = this.codeInput() ?? this.first() ?? this.emailInput();
+      const el = this.askYes() ?? this.codeInput() ?? this.first() ?? this.emailInput();
       if (this.dialog.mode() && el) queueMicrotask(() => el.nativeElement.focus());
     });
     // Start fresh each time the dialog is closed.
     effect(() => {
       if (!this.dialog.mode()) {
-        this.joined.set(''); this.sent.set(false); this.error.set(''); this.codeStep.set(null);
+        this.joined.set(''); this.sent.set(false); this.error.set(''); this.codeStep.set(null); this.askUpdates.set(false);
         this.code = this.password = '';
       }
     });
@@ -179,6 +194,7 @@ export class AuthModal {
     this.sent.set(false);
     this.joined.set('');
     this.codeStep.set(null);
+    this.askUpdates.set(false);
     this.code = '';
     this.dialog.mode.set(mode);
   }
@@ -219,7 +235,23 @@ export class AuthModal {
     if (next) this.router.navigateByUrl(next);
   }
 
-  async submit(mode: AuthMode): Promise<void> {
+  /** The answer to "Do you want to receive updates?", then the sign-up goes ahead either way. */
+  async answerUpdates(yes: boolean): Promise<void> {
+    this.newGuideEmails = yes;
+    await this.submit('signup', true);
+  }
+
+  /** True when the sign-up form looks complete, so the updates question isn't shown before a form error. */
+  private signupLooksValid(): boolean {
+    return !!this.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim()) && this.password.length >= 8;
+  }
+
+  async submit(mode: AuthMode, asked = false): Promise<void> {
+    if (mode === 'signup' && !asked && !this.newGuideEmails && this.signupLooksValid()) {
+      this.error.set('');
+      this.askUpdates.set(true);
+      return;
+    }
     this.error.set('');
     this.busy.set(true);
     try {
@@ -228,6 +260,7 @@ export class AuthModal {
         this.joined.set(this.email.trim());
         this.name = this.password = '';
         this.newGuideEmails = false;
+        this.askUpdates.set(false);
         return;
       }
       const res = await this.auth.signIn(this.email.trim(), this.password);
