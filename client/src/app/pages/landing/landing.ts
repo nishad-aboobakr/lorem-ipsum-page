@@ -145,7 +145,7 @@ const ABOUT =
   styles: `
     .hero{background:var(--canvas);border-bottom:1px solid var(--line)}
     .hero-in{display:grid;gap:40px;padding-top:56px;padding-bottom:64px;align-items:center}
-    @media (min-width:900px){.hero-in{grid-template-columns:1.2fr .8fr;gap:56px;padding-top:88px;padding-bottom:96px}}
+    @media (min-width:900px){.hero-in{grid-template-columns:1.2fr .8fr;gap:56px;padding-top:56px;padding-bottom:64px}}
     .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
     .pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--text-2)}
     .pill-brand{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
@@ -155,14 +155,14 @@ const ABOUT =
     .lead{max-width:540px;margin-bottom:28px}
     .ctas{display:flex;gap:12px;flex-wrap:wrap}
     .note{margin-top:20px;font-size:14px;color:var(--text-3)}
-    .today{display:flex;flex-direction:column;gap:12px;max-width:400px;width:100%;margin:0 auto;padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line);transition:border-color .15s}
+    .today{display:flex;flex-direction:column;gap:10px;max-width:360px;width:100%;margin:0 auto;padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line);transition:border-color .15s}
     .today:hover{border-color:var(--line-2)}
     .today-lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
-    .today-img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:var(--fg)}
-    .today-cover{aspect-ratio:4/5;border-radius:16px;background:var(--fg);color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+    .today-img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 20%;border-radius:14px;background:var(--fg);border:1px solid var(--line)}
+    .today-cover{aspect-ratio:1/1;border-radius:16px;background:var(--fg);color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between}
     .tag-red{align-self:flex-start;background:var(--brand);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
     .today-title{font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.03em}
-    .today-name{font-size:18px;font-weight:700;line-height:1.25}
+    .today-name{font-size:17px;font-weight:700;line-height:1.25}
     .today-meta{font-size:14px;color:var(--text-2);margin-top:-6px}
     .today-go{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
     .sec{padding-top:80px}

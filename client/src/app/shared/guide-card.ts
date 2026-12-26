@@ -42,7 +42,7 @@ const COVERS: [string, string][] = [
     .card-link{display:flex;flex-direction:column;gap:8px;min-width:0}
     .cover{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px;border:1px solid var(--line);transition:border-color .15s}
     .card-link:hover .cover{border-color:var(--line-2)}
-    .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
     .badges{position:relative;display:flex;gap:6px;flex-wrap:wrap}
     .tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
     .tag-free{background:var(--brand);color:#fff}
