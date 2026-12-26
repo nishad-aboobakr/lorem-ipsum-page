@@ -24,6 +24,14 @@ function proxyCheck(req, res, next) {
   next();
 }
 
+// Only the site's own addresses may call the API from a browser.
+const allowSite = cors({
+  origin(origin, cb) {
+    if (!origin || config.allowedOrigins.includes(origin)) return cb(null, true);
+    cb(new Error("Not allowed by CORS"));
+  },
+});
+
 export function createApp() {
   const app = express();
   // On Render, requests pass three proxies (Cloudflare and Render's own), so the visitor's address
@@ -44,16 +52,12 @@ export function createApp() {
   app.use("/api/payments/webhook", webhookRouter);
   // Picture uploads are bigger than other requests, so they get their own body limit first.
   // Only a signed-in admin gets the bigger body limit, so others can't make the server read large bodies.
-  app.use("/api/admin/images", ready, requireAuth, requireAdmin, express.json({ limit: "2.2mb" }));
+  // The site's cross-origin rules come first here too, so the browser's pre-check (which carries no sign-in) is answered.
+  app.use("/api/admin/images", allowSite, ready, requireAuth, requireAdmin, express.json({ limit: "2.2mb" }));
   app.use(express.json({ limit: "100kb" }));
   // Razorpay posts the in-app-browser redirect from its own page, so that one route skips the origin check.
   app.use("/api/payments/redirect", (req, res, next) => { req.headers.origin = undefined; next(); });
-  app.use(cors({
-    origin(origin, cb) {
-      if (!origin || config.allowedOrigins.includes(origin)) return cb(null, true);
-      cb(new Error("Not allowed by CORS"));
-    },
-  }));
+  app.use(allowSite);
 
   // A small hello for anyone who opens the bare API address in a browser.
   app.get("/", (req, res) => {
