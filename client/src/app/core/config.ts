@@ -1,4 +1,5 @@
-export const API_BASE = 'https://api.copycat.video';
+// PREVIEW ONLY: the preview site reaches the API through its own address (see vercel.json).
+export const API_BASE = '';
 export const TOKEN_KEY = 'copycat_token';
 
 /** Pictures uploaded to the API are stored as /api/images/<id>; links to other sites pass through. */

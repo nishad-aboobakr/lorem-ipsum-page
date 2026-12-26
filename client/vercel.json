@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://api.copycat.video/api/:path*"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "https://api.copycat.video/seo/sitemap.xml"
     },
