@@ -106,6 +106,8 @@ export interface Member {
   savedCount: number;
   /** True when the email is in ADMIN_EMAILS on the server. */
   listedAdmin: boolean;
+  /** New-guide emails: on or off, and when and where they last changed it. */
+  emails?: { newGuides: boolean; changedAt: string | null; source: 'signup' | 'account' | 'unsubscribe' | null };
 }
 
 export interface MemberChanges {

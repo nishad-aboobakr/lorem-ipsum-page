@@ -7,7 +7,7 @@ import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/api-error';
 import { Icon } from '../shared/icon';
 
-type Tab = { label: string; query: Pick<MemberQuery, 'role' | 'status' | 'access'> };
+type Tab = { label: string; query: Pick<MemberQuery, 'role' | 'status' | 'access' | 'emails'> };
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -49,7 +49,7 @@ const DAY = 24 * 60 * 60 * 1000;
       <div class="table-card">
         <div class="table-scroll">
           <table class="table stack">
-            <thead><tr><th>Name</th><th>Access</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+            <thead><tr><th>Name</th><th>Access</th><th>Emails</th><th>Role</th><th>Joined</th><th></th></tr></thead>
             <tbody>
               @for (m of members(); track m.id) {
                 <tr class="click" [class.sel]="openId() === m.id" (click)="toggle(m)">
@@ -64,6 +64,10 @@ const DAY = 24 * 60 * 60 * 1000;
                     @else if (m.role === 'admin') { <span class="badge badge-info">Full access</span> }
                     @else if (m.access.active) { <span class="badge badge-ok">Until {{ m.access.endsAt | date: 'd MMM y' }}</span> }
                     @else { <span class="badge">Free guides</span> }
+                  </td>
+                  <td data-label="Emails">
+                    @if (m.emails?.newGuides) { <span class="badge badge-ok">Opted in</span> }
+                    @else { <span class="badge">Not opted in</span> }
                   </td>
                   <td class="small">{{ m.role === 'admin' ? 'Admin' : 'Member' }}</td>
                   <td class="small muted nowrap" data-label="Joined">{{ m.createdAt | date: 'd MMM y' }}</td>
@@ -101,6 +105,11 @@ const DAY = 24 * 60 * 60 * 1000;
             <dt>Joined</dt><dd>{{ m.createdAt | date: 'd MMM y' }}</dd>
             <dt>Last sign in</dt><dd>{{ m.lastLoginAt ? (m.lastLoginAt | date: 'd MMM y, h:mm a') : 'Never' }}</dd>
             <dt>Saved guides</dt><dd>{{ m.savedCount }}</dd>
+            <dt>Update emails</dt>
+            <dd>
+              @if (m.emails?.newGuides) { Opted in } @else if (m.emails?.source === 'unsubscribe') { Unsubscribed } @else if (m.emails?.source) { Turned off } @else { Not opted in }
+              @if (m.emails?.changedAt) { <span class="muted"> · {{ m.emails?.source === 'signup' ? 'at sign-up' : m.emails?.source === 'account' ? 'on account page' : 'from an email' }}, {{ m.emails?.changedAt | date: 'd MMM y, h:mm a' }}</span> }
+            </dd>
             @if (m.access.plan) { <dt>Plan</dt><dd>{{ m.access.plan }}</dd> }
           </dl>
 
@@ -190,6 +199,7 @@ export class AdminMembers implements OnInit {
     { label: 'All', query: {} },
     { label: 'With access', query: { access: 'active' } },
     { label: 'No access', query: { access: 'none', role: 'member' } },
+    { label: 'Opted in to emails', query: { emails: 'on' } },
     { label: 'Admins', query: { role: 'admin' } },
     { label: 'Blocked', query: { status: 'blocked' } },
   ];

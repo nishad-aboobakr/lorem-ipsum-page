@@ -24,6 +24,12 @@ function toAdmin(user) {
     },
     lastLoginAt: user.lastLoginAt,
     savedCount: user.savedGuides?.length || 0,
+    // Whether they get new-guide emails, and when and where they last turned them on or off.
+    emails: {
+      newGuides: Boolean(user.emailPrefs?.newGuides),
+      changedAt: user.emailPrefs?.newGuidesChangedAt || null,
+      source: user.emailPrefs?.newGuidesSource || null,
+    },
     listedAdmin: config.adminEmails.includes(user.email),
   };
 }
@@ -38,6 +44,8 @@ router.get("/", asyncHandler(async (req, res) => {
   }
   if (req.query.role === "admin" || req.query.role === "member") filter.role = req.query.role;
   if (req.query.status === "active" || req.query.status === "blocked") filter.status = req.query.status;
+  if (req.query.emails === "on") filter["emailPrefs.newGuides"] = true;
+  if (req.query.emails === "off") filter["emailPrefs.newGuides"] = { $ne: true };
   if (req.query.access === "active") filter["access.endsAt"] = { $gt: new Date() };
   if (req.query.access === "none") filter.$and = [{ $or: [{ "access.endsAt": null }, { "access.endsAt": { $lte: new Date() } }] }];
 

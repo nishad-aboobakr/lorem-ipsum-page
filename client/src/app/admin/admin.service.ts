@@ -28,6 +28,8 @@ export interface MemberQuery {
   role?: 'admin' | 'member' | '';
   status?: 'active' | 'blocked' | '';
   access?: 'active' | 'none' | '';
+  /** on: getting new-guide emails; off: not. */
+  emails?: 'on' | 'off' | '';
   page?: number;
 }
 
