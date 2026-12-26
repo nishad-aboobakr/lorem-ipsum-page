@@ -50,6 +50,10 @@ export interface GuideMedia {
 
 /** The extra sections of a guide page, all optional. */
 export interface GuideExtras {
+  /** What the tool gives for free, in a few words. */
+  freeNote?: string;
+  /** The day a free offer ends (ISO date), or null when it doesn't end. */
+  freeUntil?: string | null;
   needs: GuideNote[];
   stills: GuideStill[];
   stats: GuideStat[];

@@ -27,18 +27,16 @@ import { errorMessage } from '../../core/api-error';
         <app-verify-notice />
 
         <section class="card">
-          <div class="card-head"><h2>Membership</h2>
+          <div class="card-head"><h2>Your access</h2>
             @if (user.role === 'admin') { <span class="badge badge-info">Admin</span> }
-            @else if (user.access.active) { <span class="badge badge-ok">Active</span> }
-            @else { <span class="badge">Free</span> }
+            @else { <span class="badge badge-ok">Free</span> }
           </div>
           <p class="muted">
-            @if (user.role === 'admin') { You're an admin, so you can see every guide and manage the site. }
-            @else if (user.access.active) { You can open every guide until {{ user.access.endsAt | date: 'd MMMM y' }}. }
-            @else { You can open the free guides. Membership unlocks the rest. }
+            @if (user.role === 'admin') { You're an admin, so you can manage the guides and the site. }
+            @else { Every guide on copycat is free to read. Save the ones you want to come back to. }
           </p>
-          @if (user.role !== 'admin') { <a routerLink="/join" class="btn btn-sm mt" [class.btn-primary]="!user.access.active" [class.btn-secondary]="user.access.active">{{ user.access.active ? 'Add more time' : 'See membership plans' }}</a> }
           @if (user.role === 'admin') { <a routerLink="/admin" class="btn btn-secondary btn-sm mt"><app-icon name="grid" [size]="16" />Open admin dashboard</a> }
+          @else { <a routerLink="/saved" class="btn btn-secondary btn-sm mt"><app-icon name="bookmark" [size]="16" />Saved guides</a> }
         </section>
 
         <section class="card">

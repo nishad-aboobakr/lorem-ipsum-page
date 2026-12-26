@@ -6,11 +6,11 @@ import { Icon } from './icon';
 type SectionId = 'needs' | 'breakdown' | 'prompts' | 'steps' | 'takeaways' | 'downloads';
 
 const LABELS: Record<SectionId, string> = {
-  needs: 'Before you start',
-  breakdown: 'The breakdown',
-  prompts: 'Prompts',
+  needs: 'What you need',
+  breakdown: 'How it looks',
+  prompts: 'Prompts and commands',
   steps: 'Steps',
-  takeaways: 'Why it works',
+  takeaways: 'Good to know',
   downloads: 'Downloads',
 };
 
@@ -198,8 +198,8 @@ export class GuideSections {
     const out: SectionId[] = [];
     if (has(g.needs)) out.push('needs');
     if (has(g.stills) || has(g.beats)) out.push('breakdown');
-    if (has(g.prompts)) out.push('prompts');
     if (has(g.steps)) out.push('steps');
+    if (has(g.prompts)) out.push('prompts');
     if (has(g.takeaways)) out.push('takeaways');
     if (has(g.downloads)) out.push('downloads');
     return out;

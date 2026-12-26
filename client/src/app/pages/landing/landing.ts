@@ -1,15 +1,18 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { AuthDialogService } from '../../core/auth-dialog.service';
 import { LibraryService } from '../../core/library.service';
-import { LibraryGuide } from '../../core/models';
+import { LibraryCategory, LibraryGuide } from '../../core/models';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, mediaUrl } from '../../core/config';
 import { GuideCard } from '../../shared/guide-card';
-import { PLACEHOLDER_GUIDES } from '../home/guides.data';
 import { Icon, IconName } from '../../shared/icon';
 import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
 
-/** The main page: what copycat.in is, a peek at the newest guides, and the way in. */
+const TITLE = 'copycat.video · One free AI tool a day, step by step';
+const ABOUT =
+  'Free, step-by-step guides to practical AI tools, Claude skills and automations for Malayalam creators and developers. A new tool every day.';
+
+/** The main page: what copycat is, today's guide, the newest guides and the way to follow along. */
 @Component({
   selector: 'app-landing',
   imports: [RouterLink, GuideCard, Icon],
@@ -18,74 +21,55 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
       <div class="container hero-in">
         <div class="copy">
           <div class="pills">
-            <span class="pill pill-brand"><app-icon name="film" [size]="14" />For video editors and creators</span>
-            <span class="pill"><app-icon name="sparkles" [size]="14" />AI-edited reels, explained step by step</span>
+            <span class="pill pill-brand">Every guide is free</span>
+            <span class="pill">A new tool every day</span>
           </div>
-          <h1>See exactly how AI reels are made.</h1>
-          <p class="lead">Every guide shows the finished reel, the exact prompts we used and each step to make it yourself. No guessing and nothing left out.</p>
+          <h1>One free AI tool a day, set up <span class="red">step by step.</span></h1>
+          <p class="ml" lang="ml">ഓരോ ദിവസവും ഒരു free AI tool, Malayalam-ൽ.</p>
+          <p class="lead">Practical guides for Malayalam creators and developers. Each one says what the tool does, what is free and where the limits are, then walks you through the setup.</p>
           <div class="ctas">
-            <a routerLink="/guides" class="btn btn-primary btn-lg">Browse guides <app-icon name="arrow-right" [size]="18" /></a>
-            @if (!auth.user()) {
-              <button type="button" class="btn btn-secondary btn-lg" (click)="dialog.open('signup')">Create free account</button>
-            }
+            <a routerLink="/guides" class="btn btn-primary btn-lg">Browse free guides <app-icon name="arrow-right" [size]="18" /></a>
+            <a [href]="instagram" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">Watch the reels</a>
           </div>
-          <ul class="ticks">
-            <li><app-icon name="check" [size]="16" />Free guides for everyone</li>
-            <li><app-icon name="check" [size]="16" />Prompts you can copy in one tap</li>
-          </ul>
+          <p class="note">No account and no payment needed to read a guide.</p>
         </div>
 
-        <div class="mock" aria-hidden="true">
-          <div class="cover light">
-            <span class="tag">Guide</span>
-            <svg class="how" viewBox="0 0 160 240" role="img" aria-label="How is it made?">
-              <defs>
-                <radialGradient id="how-leak" cx="50%" cy="50%" r="50%">
-                  <stop offset="0" stop-color="#e11d2e" stop-opacity=".16" />
-                  <stop offset="1" stop-color="#e11d2e" stop-opacity="0" />
-                </radialGradient>
-              </defs>
-              <ellipse cx="80" cy="122" rx="100" ry="52" transform="rotate(-24 80 122)" fill="url(#how-leak)" />
-              <g fill="none" stroke="#e11d2e" stroke-width="2" stroke-linecap="round">
-                <path d="M6 20V6h14" /><path d="M140 6h14v14" /><path d="M154 220v14h-14" /><path d="M20 234H6v-14" />
-              </g>
-              <circle cx="20" cy="24" r="3" fill="#e11d2e" />
-              <text x="27" y="27" font-size="8" font-weight="700" letter-spacing="1" fill="#e11d2e">REC</text>
-              <text x="140" y="27" text-anchor="end" font-size="8" font-weight="600" fill="#667085" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">00:12:04</text>
-              <text x="80" y="132" text-anchor="middle" font-size="48" font-weight="800" letter-spacing="-2"><tspan fill="#101828">HOW</tspan><tspan fill="#e11d2e">?</tspan></text>
-              <text x="80" y="152" text-anchor="middle" font-size="7" font-weight="600" letter-spacing="2.5" fill="#98a2b3">SCENE 01 · TAKE 03</text>
-              <line x1="20" y1="210" x2="140" y2="210" stroke="#e4e7ec" stroke-width="3" stroke-linecap="round" />
-              <line x1="20" y1="210" x2="96" y2="210" stroke="#e11d2e" stroke-width="3" stroke-linecap="round" />
-              <circle cx="96" cy="210" r="5" fill="#fff" stroke="#e11d2e" stroke-width="2" />
-            </svg>
+        @if (today(); as t) {
+          <a class="today" [routerLink]="['/guides', t.slug]" [attr.aria-label]="'Today\\'s guide: ' + t.title">
+            <span class="today-lbl">Newest guide</span>
+            @if (t.posterUrl) {
+              <img class="today-img" [src]="media(t.posterUrl)" alt="" />
+            } @else {
+              <span class="today-cover">
+                <span class="tag-red">FREE</span>
+                <span class="today-title">{{ t.title }}</span>
+              </span>
+            }
+            <span class="today-name">{{ t.title }}</span>
+            <span class="today-meta">
+              @if (t.freeNote) { {{ t.freeNote }} · }{{ t.stepCount }} steps
+            </span>
+            <span class="today-go">Open the guide <app-icon name="arrow-right" [size]="16" /></span>
+          </a>
+        } @else {
+          <div class="today today-empty" aria-hidden="true">
+            <span class="today-lbl">Newest guide</span>
+            <span class="today-cover"><span class="tag-red">FREE</span><span class="today-title">One free AI tool, every day</span></span>
           </div>
-          <div class="side">
-            <div class="mcard">
-              <span class="mlbl">Prompt</span>
-              <span class="line w90"></span><span class="line w70"></span><span class="line w80"></span>
-              <span class="copy-b"><app-icon name="copy" [size]="12" />Copy</span>
-            </div>
-            <div class="mcard">
-              <span class="mlbl">Steps</span>
-              @for (n of [1, 2, 3]; track n) {
-                <span class="mstep"><span class="dot">{{ n }}</span><span class="line"></span></span>
-              }
-            </div>
-          </div>
-        </div>
+        }
       </div>
     </section>
 
     <section class="container sec">
       <div class="sec-head">
         <span class="eyebrow">How it works</span>
-        <h2>From idea to finished reel in three steps</h2>
+        <h2>From the reel to a working setup</h2>
       </div>
       <div class="cols3">
         @for (s of how; track s.t; let i = $index) {
           <div class="card how">
-            <span class="ic"><app-icon [name]="s.i" [size]="20" /></span>
-            <h3>{{ i + 1 }}. {{ s.t }}</h3>
+            <span class="num" [class.num-red]="i === 2">{{ i + 1 }}</span>
+            <h3>{{ s.t }}</h3>
             <p>{{ s.d }}</p>
           </div>
         }
@@ -96,29 +80,35 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
       <div class="sec-head row-head">
         <div>
           <span class="eyebrow">Library</span>
-          <h2>{{ latest().length ? 'Newest guides' : 'Guides on the way' }}</h2>
+          <h2>{{ latest().length ? 'Newest free guides' : 'Guides on the way' }}</h2>
         </div>
-        <a routerLink="/guides" class="btn btn-secondary">View all guides <app-icon name="arrow-right" [size]="16" /></a>
+        <a routerLink="/guides" class="btn btn-secondary">See all guides <app-icon name="arrow-right" [size]="16" /></a>
       </div>
-      <div class="grid-reels">
-        @if (latest().length) {
+      @if (latest().length) {
+        <div class="grid-reels">
           @for (g of latest(); track g.id) { <app-guide-card [guide]="g" /> }
-        } @else {
-          @for (s of samples; track s.tag) {
-            <div class="sample" [style.background]="grad(s)">
-              <span class="tag">Coming soon</span>
-              <span class="ttl">{{ s.title[0] }}<br />{{ s.title[1] }}</span>
-            </div>
-          }
-        }
-      </div>
+        </div>
+      } @else {
+        <p class="muted">The first guides are on their way. Follow {{ handle }} to see them as they come out.</p>
+      }
     </section>
+
+    @if (topics().length) {
+      <section class="container sec-sm">
+        <h2 class="h-sm">Browse by topic</h2>
+        <div class="topics">
+          @for (c of topics(); track c.slug) {
+            <a class="topic" routerLink="/guides" [queryParams]="{ topic: c.slug }">{{ c.name }} <small>{{ c.guideCount }}</small></a>
+          }
+        </div>
+      </section>
+    }
 
     <section class="band">
       <div class="container sec">
         <div class="sec-head">
           <span class="eyebrow">Inside every guide</span>
-          <h2>Everything you need to copy the look</h2>
+          <h2>Everything to get it running today</h2>
         </div>
         <div class="cols4">
           @for (f of feats; track f.t) {
@@ -136,7 +126,6 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
       <div>
         <span class="eyebrow">Questions</span>
         <h2>Common questions</h2>
-        <p class="muted">Can't find what you need? Sign in and reach us from your account page.</p>
       </div>
       <div class="faq">
         @for (q of faq; track q.q) {
@@ -147,60 +136,59 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
 
     <section class="container">
       <div class="final">
-        <h2>Make your next reel the easy way</h2>
-        <p>Start with a guide, copy the prompts and follow along.</p>
-        <a routerLink="/guides" class="btn btn-primary btn-lg">Browse guides</a>
+        <h2>One free AI tool, <span class="red">every day</span></h2>
+        <p>Follow on Instagram so you don't miss tomorrow's.</p>
+        <a [href]="instagram" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Follow {{ handle }}</a>
       </div>
     </section>
   `,
   styles: `
-    .hero{background:radial-gradient(1200px 400px at 80% -10%,#ffe4e6 0,transparent 60%),linear-gradient(180deg,#fff,#fafafa);border-bottom:1px solid var(--line)}
-    .hero-in{display:grid;gap:48px;padding-top:56px;padding-bottom:64px;align-items:center}
-    @media (min-width:900px){.hero-in{grid-template-columns:1.05fr .95fr;padding-top:88px;padding-bottom:96px}}
-    .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text-2);box-shadow:var(--sh-xs);margin-bottom:20px}
-    .pill app-icon{color:var(--brand)}
-    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-    .pills .pill{margin-bottom:0}
-    .pill-brand{background:var(--brand-50);border-color:var(--brand-100);color:var(--brand-d)}
-    h1{font-size:clamp(38px,6vw,60px);line-height:1.04;letter-spacing:-.045em;font-weight:800;margin-bottom:18px;max-width:600px}
-    .lead{max-width:520px;margin-bottom:28px}
+    .hero{background:var(--canvas);border-bottom:1px solid var(--line)}
+    .hero-in{display:grid;gap:40px;padding-top:56px;padding-bottom:64px;align-items:center}
+    @media (min-width:900px){.hero-in{grid-template-columns:1.2fr .8fr;gap:56px;padding-top:88px;padding-bottom:96px}}
+    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+    .pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--text-2)}
+    .pill-brand{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+    h1{font-size:clamp(36px,6vw,60px);line-height:1.04;letter-spacing:-.045em;font-weight:800;margin-bottom:16px;max-width:640px}
+    .red{color:var(--brand)}
+    .ml{font-family:"Noto Sans Malayalam",Inter,sans-serif;font-size:clamp(17px,2.2vw,20px);font-weight:700;margin-bottom:10px}
+    .lead{max-width:540px;margin-bottom:28px}
     .ctas{display:flex;gap:12px;flex-wrap:wrap}
-    .ticks{list-style:none;padding:0;margin:24px 0 0;display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--text-2)}
-    .ticks li{display:flex;align-items:center;gap:6px}
-    .ticks app-icon{color:var(--ok)}
-    .mock{display:grid;grid-template-columns:.9fr 1fr;gap:14px;max-width:480px;width:100%;margin:0 auto;padding:16px;border-radius:24px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-lg)}
-    .cover,.sample{aspect-ratio:9/16;border-radius:14px;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
-    .tag{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
-    .cover.light{background:#fff;border:1px solid var(--line);color:var(--fg)}
-    .cover.light .tag{background:var(--brand);border-color:var(--brand);color:#fff}
-    .how{width:100%;height:auto;display:block;margin:auto 0;overflow:visible}
-    .ttl{font-size:clamp(15px,2.2vw,20px);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-transform:uppercase}
-    .side{display:flex;flex-direction:column;gap:12px}
-    .mcard{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--soft)}
-    .mlbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)}
-    .line{display:block;height:7px;border-radius:4px;background:#e4e7ec;flex:1 0 auto}
-    .w90{width:90%}.w70{width:70%}.w80{width:80%}
-    .copy-b{align-self:flex-start;display:inline-flex;gap:4px;align-items:center;font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;background:#fff;border:1px solid var(--line)}
-    .mstep{display:flex;gap:8px;align-items:center}
-    .dot{width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+    .note{margin-top:20px;font-size:14px;color:var(--text-3)}
+    .today{display:flex;flex-direction:column;gap:12px;max-width:400px;width:100%;margin:0 auto;padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line);transition:border-color .15s}
+    .today:hover{border-color:var(--line-2)}
+    .today-lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+    .today-img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:var(--fg)}
+    .today-cover{aspect-ratio:4/5;border-radius:16px;background:var(--fg);color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+    .tag-red{align-self:flex-start;background:var(--brand);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+    .today-title{font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.03em}
+    .today-name{font-size:18px;font-weight:700;line-height:1.25}
+    .today-meta{font-size:14px;color:var(--text-2);margin-top:-6px}
+    .today-go{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
     .sec{padding-top:80px}
+    .sec-sm{padding-top:64px}
     .sec-head{margin-bottom:32px;max-width:640px}
     .row-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;max-width:none}
     .eyebrow{display:block;margin-bottom:8px}
     h2{font-size:clamp(26px,3.6vw,36px);font-weight:700;letter-spacing:-.035em}
+    .h-sm{font-size:22px;margin-bottom:16px}
     .cols3,.cols4{display:grid;gap:20px}
     @media (min-width:760px){.cols3{grid-template-columns:repeat(3,1fr)}.cols4{grid-template-columns:repeat(2,1fr)}}
     @media (min-width:1000px){.cols4{grid-template-columns:repeat(4,1fr)}}
-    .ic{width:40px;height:40px;border-radius:10px;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+    .how{padding:24px}
+    .num{width:40px;height:40px;border-radius:10px;background:var(--fg);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+    .num-red{background:var(--brand)}
+    .ic{width:40px;height:40px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
     h3{font-size:17px;font-weight:600;margin-bottom:6px}
     .how p,.feat p{color:var(--text-2);font-size:15px}
-    .how{padding:24px}
-    .sample{opacity:.9}
-    .band{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:80px;padding-bottom:80px}
+    .topics{display:flex;flex-wrap:wrap;gap:10px}
+    .topic{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:15px;font-weight:600}
+    .topic:hover{background:var(--soft)}
+    .topic small{color:var(--text-3);font-weight:500;font-size:14px}
+    .band{background:var(--canvas);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:80px;padding-bottom:80px}
     .band .sec{padding-top:72px}
     .faq-wrap{display:grid;gap:32px}
     @media (min-width:900px){.faq-wrap{grid-template-columns:.8fr 1.2fr;gap:64px}}
-    .faq-wrap .muted{margin-top:10px}
     .faq{border-top:1px solid var(--line)}
     details{border-bottom:1px solid var(--line);padding:18px 0}
     summary{display:flex;justify-content:space-between;gap:16px;align-items:center;font-weight:600;font-size:16px;cursor:pointer;list-style:none}
@@ -208,7 +196,7 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
     summary app-icon{color:var(--text-3);transition:transform .2s}
     details[open] summary app-icon{transform:rotate(45deg)}
     details p{margin-top:10px;color:var(--text-2)}
-    .final{margin:96px 0;padding:56px 24px;border-radius:24px;text-align:center;background:radial-gradient(600px 240px at 50% 0,rgba(225,29,46,.35),transparent 70%),#101828;color:#fff}
+    .final{margin:96px 0;padding:56px 24px;border-radius:24px;text-align:center;background:var(--fg);color:#fff}
     @media (max-width:640px){.sec{padding-top:56px}.band{margin-top:56px;padding-bottom:56px}.band .sec{padding-top:52px}.final{margin:64px 0;padding:40px 20px;border-radius:20px}}
     .final h2{margin-bottom:10px}
     .final p{margin:0 0 26px;color:#d0d5dd}
@@ -216,49 +204,40 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
 })
 export class Landing implements OnInit {
   protected auth = inject(AuthService);
-  protected dialog = inject(AuthDialogService);
   private library = inject(LibraryService);
 
-  protected stack = PLACEHOLDER_GUIDES.slice(0, 3);
-  protected samples = PLACEHOLDER_GUIDES.slice(0, 4);
+  protected instagram = INSTAGRAM_URL;
+  protected handle = INSTAGRAM_HANDLE;
   protected latest = signal<LibraryGuide[]>([]);
+  protected topics = signal<LibraryCategory[]>([]);
+  protected today = computed(() => this.latest()[0] ?? null);
+  protected media = mediaUrl;
 
-  protected how: { i: IconName; t: string; d: string }[] = [
-    { i: 'search', t: 'Pick a reel', d: 'Browse the library and open the look you want to copy.' },
-    { i: 'copy', t: 'Copy the prompts', d: 'Every prompt we used is there word for word, with a Copy button.' },
-    { i: 'check', t: 'Follow the steps', d: 'Each step names the tool and the settings, in the order we did them.' },
+  protected how: { t: string; d: string }[] = [
+    { t: 'Watch the reel', d: `Each day on ${INSTAGRAM_HANDLE}, a short Malayalam reel shows one free tool and why it is worth your time.` },
+    { t: 'Comment on it', d: 'Comment on the reel and the guide link arrives in your Instagram DMs.' },
+    { t: 'Follow the steps', d: 'The guide has what you need, the setup in order and any prompts or commands to copy.' },
   ];
   protected feats: { i: IconName; t: string; d: string }[] = [
-    { i: 'image', t: 'The finished reel', d: 'A thumbnail of the final video, and a before picture when there is one.' },
-    { i: 'sparkles', t: 'The exact prompts', d: 'Nothing reworded or left out, ready to paste into the same tool.' },
-    { i: 'film', t: 'Step-by-step edits', d: 'Cuts, timings and settings, so you get the same result.' },
-    { i: 'settings', t: 'The tools we used', d: 'Each guide lists the AI tools and editors behind it.' },
+    { i: 'check', t: "What's free, plainly", d: 'Free plan, free credit or free until a date, with the limits and whether a card is asked for.' },
+    { i: 'settings', t: 'What you need', d: 'Accounts, a computer or phone, and anything to install first.' },
+    { i: 'file', t: 'Clear steps in order', d: 'Each step says what to open and what to press, in the order you do it.' },
+    { i: 'copy', t: 'Prompts and commands', d: 'Ready to paste, with a Copy button on each one.' },
   ];
   protected faq = [
-    { q: 'Do I need an account to look around?', a: 'No. You can browse the library and open free guides without signing up.' },
-    { q: 'What do members get?', a: 'Every guide in the library, with all its prompts and steps, plus new guides as we add them.' },
-    { q: 'How much does membership cost?', a: "You'll find the current plans and prices on the Join page. It's a one-time payment that doesn't renew by itself." },
-    { q: 'Can I save guides for later?', a: "Yes. Once you're signed in, tap Save on any guide and find it under Saved." },
+    { q: 'Are the guides really free?', a: 'Yes. Every guide on copycat is free to read, with no account and no payment.' },
+    { q: 'Are the tools themselves free?', a: 'We only cover tools you can use for free. Each guide says what the free part is, how long it lasts and whether a card is asked for.' },
+    { q: 'How do I get the guide from a reel?', a: 'Comment on the reel and the link comes to your Instagram DMs. Every guide is also here in the library.' },
+    { q: 'Do I need an account?', a: 'No. An account only lets you save guides to come back to later.' },
   ];
-
-  grad(s: { colors: string[] }): string {
-    return `linear-gradient(160deg,${s.colors[0]},${s.colors[1]})`;
-  }
 
   constructor() {
     inject(SeoService).set({
-      title: 'copycat.video · See exactly how AI reels are made',
-      description: 'Step-by-step guides for AI-edited Instagram reels: the exact prompts, AI tools, settings and edit steps behind each video.',
+      title: TITLE,
+      description: ABOUT,
       path: '/',
       jsonLd: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          name: SITE_NAME,
-          url: SITE_URL + '/',
-          description: 'Step-by-step guides for AI-edited Instagram reels: the exact prompts, AI tools, settings and edit steps behind each video.',
-          inLanguage: 'en',
-        },
+        { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/', description: ABOUT, inLanguage: 'en' },
         {
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
@@ -270,11 +249,12 @@ export class Landing implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.auth.load();
+    this.library.categories().then((c) => this.topics.set(c), () => undefined);
     try {
       const res = await this.library.guides({ page: 1 });
       this.latest.set(res.guides.slice(0, 4));
     } catch {
-      /* the sample covers stay up */
+      /* the empty state stays up */
     }
   }
 }

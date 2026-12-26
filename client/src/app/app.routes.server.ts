@@ -24,7 +24,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
   { path: 'guides', renderMode: RenderMode.Prerender },
   { path: 'guides/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: guideSlugs, fallback: PrerenderFallback.Client },
-  { path: 'join', renderMode: RenderMode.Prerender },
   { path: 'privacy', renderMode: RenderMode.Prerender },
   { path: 'terms', renderMode: RenderMode.Prerender },
   { path: 'refunds', renderMode: RenderMode.Prerender },

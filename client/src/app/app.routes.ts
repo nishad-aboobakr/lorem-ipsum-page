@@ -3,12 +3,12 @@ import { Landing } from './pages/landing/landing';
 import { authGuard, adminGuard } from './core/guards';
 
 export const routes: Routes = [
-  { path: '', component: Landing, title: 'copycat.video · See exactly how AI reels are made' },
+  { path: '', component: Landing, title: 'copycat.video · One free AI tool a day, step by step' },
   {
     path: 'guides',
     pathMatch: 'full',
     loadComponent: () => import('./pages/home/home').then((m) => m.Home),
-    title: 'Reel guides · copycat.video',
+    title: 'Free AI guides · copycat.video',
   },
   {
     path: 'guides/:slug',
@@ -27,11 +27,9 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/account/account').then((m) => m.Account),
     title: 'Your account · copycat.video',
   },
-  {
-    path: 'join',
-    loadComponent: () => import('./pages/join/join').then((m) => m.Join),
-    title: 'Join · copycat.video',
-  },
+  // Every guide is free for now, so the membership page sends people to the library.
+  { path: 'join', redirectTo: 'guides' },
+
   {
     path: 'reset-password',
     loadComponent: () => import('./pages/reset/reset').then((m) => m.ResetPassword),

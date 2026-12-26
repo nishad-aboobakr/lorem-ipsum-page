@@ -4,6 +4,7 @@ import { AuthService } from '../core/auth.service';
 import { AuthDialogService } from '../core/auth-dialog.service';
 import { Icon } from './icon';
 import { Logo } from './logo';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../core/config';
 
 @Component({
   selector: 'app-header',
@@ -16,7 +17,7 @@ import { Logo } from './logo';
           <app-logo />
           <nav class="nav" [class.guest]="!auth.user()" aria-label="Main">
             <a routerLink="/guides" routerLinkActive="on">Guides</a>
-            @if (auth.user()) { <a routerLink="/saved" routerLinkActive="on">Saved</a> }
+            @if (auth.user()) { <a routerLink="/saved" routerLinkActive="on">Saved</a> } @else { <a routerLink="/" fragment="faq">Questions</a> }
           </nav>
         </div>
 
@@ -46,7 +47,7 @@ import { Logo } from './logo';
             </div>
           } @else {
             <button type="button" class="btn btn-plain btn-sm" (click)="dialog.open('signin')">Sign in</button>
-            <button type="button" class="btn btn-primary btn-sm" (click)="dialog.open('signup')"><span class="long">Create account</span><span class="short">Sign up</span></button>
+            <a [href]="instagram" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm"><span class="long">Follow {{ handle }}</span><span class="short">Follow</span></a>
           }
         </div>
       </div>
@@ -97,6 +98,8 @@ export class Header {
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
   protected menu = signal(false);
+  protected instagram = INSTAGRAM_URL;
+  protected handle = INSTAGRAM_HANDLE;
 
   constructor() {
     this.router.events.subscribe((e) => e instanceof NavigationEnd && this.menu.set(false));

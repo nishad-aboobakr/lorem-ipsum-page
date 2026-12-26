@@ -117,6 +117,15 @@ async function applyBody(guide, body = {}) {
     if (!["free", "members"].includes(body.access)) throw new HttpError(400, "Access must be free or members.", "invalid");
     guide.access = body.access;
   }
+  if (body.freeNote !== undefined) guide.freeNote = str(body.freeNote, "What's free", 160);
+  if (body.freeUntil !== undefined) {
+    if (body.freeUntil === null || body.freeUntil === "") guide.freeUntil = null;
+    else {
+      const d = new Date(body.freeUntil);
+      if (Number.isNaN(d.getTime())) throw new HttpError(400, "Free until must be a date.", "invalid");
+      guide.freeUntil = d;
+    }
+  }
   if (body.media !== undefined) {
     guide.media = {
       posterUrl: imageRef(body.media?.posterUrl, "Thumbnail"),

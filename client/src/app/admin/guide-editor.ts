@@ -15,7 +15,9 @@ function emptyDraft(): GuideInput {
     category: null,
     tags: [],
     tools: [],
-    access: 'members',
+    access: 'free',
+    freeNote: '',
+    freeUntil: null,
     media: { posterUrl: '', beforeUrl: '', reelUrl: '' },
     prompts: [],
     steps: [],
@@ -37,6 +39,8 @@ function toDraft(g: Guide): GuideInput {
     tags: [...g.tags],
     tools: [...g.tools],
     access: g.access,
+    freeNote: g.freeNote ?? '',
+    freeUntil: g.freeUntil ? g.freeUntil.slice(0, 10) : null,
     media: { posterUrl: g.media.posterUrl, beforeUrl: g.media.beforeUrl, reelUrl: g.media.reelUrl ?? '' },
     prompts: g.prompts.map((p) => ({ ...p })),
     steps: g.steps.map((s) => ({ ...s })),
@@ -358,6 +362,14 @@ const splitList = (value: string) => value.split(',').map((s) => s.trim()).filte
                 <button type="button" [class.on]="draft.access === 'members'" (click)="setAccess('members')">Members only</button>
                 <button type="button" [class.on]="draft.access === 'free'" (click)="setAccess('free')">Free for all</button>
               </div>
+            </div>
+            <div class="field">
+              <label for="freeNote">What's free</label>
+              <input id="freeNote" name="freeNote" [(ngModel)]="draft.freeNote" maxlength="160" placeholder="For example: ₹100 free credit, no card" />
+            </div>
+            <div class="field">
+              <label for="freeUntil">Free until (leave empty if it doesn't end)</label>
+              <input id="freeUntil" name="freeUntil" type="date" [ngModel]="draft.freeUntil" (ngModelChange)="draft.freeUntil = $event || null" />
             </div>
             @if (!isNew()) {
               <div class="field last">

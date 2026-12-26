@@ -15,7 +15,7 @@ import { Icon } from './icon';
           @if (sent()) {
             <strong>New link sent.</strong> Check {{ auth.user()?.email }} and open the newest email.
           } @else {
-            <strong>Confirm your email.</strong> We sent a link to {{ auth.user()?.email }}. You need to confirm it before you can buy a membership.
+            <strong>Confirm your email.</strong> We sent a link to {{ auth.user()?.email }}..
           }
           @if (error()) { <span class="err">{{ error() }}</span> }
         </div>

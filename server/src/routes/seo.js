@@ -12,11 +12,9 @@ const CACHE = "public, max-age=900, s-maxage=900";
 
 const PAGES = [
   { path: "/", name: "Home", about: "what copycat.video is and how a guide works" },
-  { path: "/guides", name: "All guides", about: "the full library of reel guides" },
-  { path: "/join", name: "Join", about: "membership plans and prices" },
+  { path: "/guides", name: "All guides", about: "the full library of free AI tool guides" },
   { path: "/privacy", name: "Privacy policy", about: "what data copycat.video keeps and why" },
   { path: "/terms", name: "Terms of service", about: "the rules for using copycat.video" },
-  { path: "/refunds", name: "Refund policy", about: "when payments can be refunded" },
 ];
 
 const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -54,16 +52,16 @@ router.get("/llms.txt", ready, asyncHandler(async (req, res) => {
     const tools = g.tools?.length ? ` Tools: ${g.tools.map(line).join(", ")}.` : "";
     const cat = g.category?.name ? ` Category: ${line(g.category.name)}.` : "";
     const summary = line(g.summary);
-    return `- [${line(g.title)}](${SITE}/guides/${g.slug}): ${summary ? summary.replace(/\.?$/, ".") : "How this AI reel was made."}${tools}${cat}`;
+    return `- [${line(g.title)}](${SITE}/guides/${g.slug}): ${summary ? summary.replace(/\.?$/, ".") : "A step-by-step guide to a free AI tool."}${tools}${cat}`;
   };
   const free = guides.filter((g) => g.access === "free");
   const members = guides.filter((g) => g.access !== "free");
   const body = [
     "# copycat.video",
     "",
-    "> copycat.video publishes step-by-step guides to AI-edited Instagram reels. Each guide shows the finished reel's thumbnail, the AI tools behind it, the exact prompts used and every edit step, so a creator can make the same reel.",
+    "> copycat.video publishes free, step-by-step guides to practical AI tools, Claude skills, automations and builds, for Malayalam creators and developers. One new guide comes with each daily reel on Instagram (@copycat.vdo).",
     "",
-    "It is made for video editors and creators. Anyone can browse the library and open free guides without an account. Members-only guides show their title, summary and tools to everyone; their prompts and steps open after a one-time membership payment, which doesn't renew by itself. copycat.video is run by Nishad in Kerala, India.",
+    "Each guide says what the tool does, what is free and where the limits are, what you need, the setup steps in order, and any prompts or commands to copy. Every guide is free to read, with no account. copycat.video is run by Nishad in Kerala, India.",
     "",
     "## Pages",
     ...PAGES.map((p) => `- [${p.name}](${SITE}${p.path}): ${p.about}`),
@@ -71,9 +69,7 @@ router.get("/llms.txt", ready, asyncHandler(async (req, res) => {
     `## Free guides (${free.length})`,
     ...(free.length ? free.map(item) : ["- None yet."]),
     "",
-    `## Members-only guides (${members.length})`,
-    ...(members.length ? members.map(item) : ["- None yet."]),
-    "",
+    ...(members.length ? [`## Members-only guides (${members.length})`, ...members.map(item), ""] : []),
     "## Optional",
     `- [Sitemap](${SITE}/sitemap.xml): every public page`,
     "",

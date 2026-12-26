@@ -1,13 +1,12 @@
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { AuthDialogService } from '../../core/auth-dialog.service';
 import { LibraryService } from '../../core/library.service';
 import { LibraryCategory, LibraryGuide } from '../../core/models';
 import { errorMessage } from '../../core/api-error';
 import { GuideCard } from '../../shared/guide-card';
-import { PLACEHOLDER_GUIDES } from './guides.data';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../../core/config';
 import { Icon } from '../../shared/icon';
 import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
 
@@ -18,18 +17,18 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
     <section class="band">
       <div class="container">
         <span class="eyebrow">Library</span>
-        <h1 class="page-title">Reel guides</h1>
-        <p class="lead">Find a reel you like, open it and see exactly how it was made: the prompts, the tools and every step.</p>
+        <h1 class="page-title">Free AI guides</h1>
+        <p class="lead">One tool, build or offer a day. Open any guide to see what is free, what you need and every step.</p>
         <div class="search big">
           <app-icon name="search" />
-          <input class="input" type="search" placeholder="Search by title or tool" [ngModel]="q()" (ngModelChange)="search($event)" aria-label="Search guides" />
+          <input class="input" type="search" placeholder="Try voice, Claude, video or students" [ngModel]="q()" (ngModelChange)="search($event)" aria-label="Search guides" />
         </div>
       </div>
     </section>
 
     <div class="container page body">
       @if (categories().length) {
-        <div class="chips cats" role="list" aria-label="Categories">
+        <div class="chips cats" role="list" aria-label="Topics">
           <button type="button" class="chip" [class.on]="!category()" (click)="setCategory('')">All guides</button>
           @for (c of categories(); track c.slug) {
             <button type="button" class="chip" [class.on]="category() === c.slug" (click)="setCategory(c.slug)">{{ c.name }} <small>{{ c.guideCount }}</small></button>
@@ -40,7 +39,7 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
       @if (error()) {
         <div class="alert alert-error" role="alert"><app-icon name="alert" />{{ error() }}</div>
       } @else if (guides().length) {
-        <p class="count">{{ total() }} {{ total() === 1 ? 'guide' : 'guides' }}{{ filtered() ? ' found' : '' }}</p>
+        <p class="count">{{ total() }} {{ total() === 1 ? 'guide' : 'guides' }}{{ filtered() ? ' found' : ' · newest first · all free' }}</p>
         <section class="grid-reels">
           @for (g of guides(); track g.id) { <app-guide-card [guide]="g" /> }
         </section>
@@ -59,29 +58,20 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
           <button type="button" class="btn btn-secondary" (click)="clear()">Clear search</button>
         </div>
       } @else {
-        <div class="alert alert-info soon"><app-icon name="clock" />The first guides are on their way. Here's a taste of what's coming.</div>
-        <section class="grid-reels">
-          @for (g of samples; track g.tag) {
-            <div class="sample" [style.background]="'linear-gradient(160deg,' + g.colors[0] + ',' + g.colors[1] + ')'">
-              <span class="tag">Coming soon</span>
-              <span class="big">{{ g.title[0] }}<br />{{ g.title[1] }}</span>
-              <span class="cap">{{ g.caption }}</span>
-            </div>
-          }
-        </section>
+        <div class="empty">
+          <div class="ic"><app-icon name="clock" [size]="22" /></div>
+          <h3>The first guides are on their way</h3>
+          <p>Follow {{ handle }} on Instagram to see each one as it comes out.</p>
+        </div>
       }
 
-      @if (!auth.user()?.access?.active && !auth.isAdmin()) {
-        <section class="join">
-          <div>
-            <h2>Unlock every guide</h2>
-            <p>Members get the full library with every prompt and step, plus new guides as they're added.</p>
-          </div>
-          <div class="join-cta">
-            <button type="button" class="btn btn-primary btn-lg" (click)="join()">See membership plans</button>
-          </div>
-        </section>
-      }
+      <section class="follow">
+        <div>
+          <h2>A new free tool every day</h2>
+          <p>Watch the reel on Instagram, then come back here for the steps.</p>
+        </div>
+        <a [href]="instagram" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Follow {{ handle }}</a>
+      </section>
     </div>
   `,
   styles: `
@@ -96,26 +86,19 @@ import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
     @media (max-width:640px){.cats{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scroll-padding-left:16px}}
     .count{font-size:14px;color:var(--text-3);margin-bottom:16px}
     .more{text-align:center;margin-top:32px}
-    .reel-skel{aspect-ratio:9/16;border-radius:16px}
-    .soon{margin-bottom:20px}
-    .sample{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff;opacity:.88}
-    .tag{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
-    .big{font-size:clamp(18px,2.6vw,24px);font-weight:800;line-height:1.04;letter-spacing:-.03em;text-transform:uppercase}
-    .cap{font-size:13px;line-height:1.35;opacity:.92}
-    .join{margin-top:56px;padding:32px;border-radius:20px;background:#101828;color:#fff;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-    .join h2{font-size:24px;font-weight:700;margin-bottom:6px}
-    .join p{color:#d0d5dd;max-width:560px}
-    .join-cta{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-    .join-cta .small{color:#d0d5dd}
+    .reel-skel{aspect-ratio:4/5;border-radius:16px}
+    .follow{margin-top:56px;padding:28px 32px;border-radius:20px;background:#101828;color:#fff;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .follow h2{font-size:24px;font-weight:700;margin-bottom:6px}
+    .follow p{color:#d0d5dd;max-width:560px}
   `,
 })
 export class Home implements OnInit {
   protected auth = inject(AuthService);
-  private dialog = inject(AuthDialogService);
   private library = inject(LibraryService);
-  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
-  protected samples = PLACEHOLDER_GUIDES;
+  protected instagram = INSTAGRAM_URL;
+  protected handle = INSTAGRAM_HANDLE;
   protected guides = signal<LibraryGuide[]>([]);
   protected categories = signal<LibraryCategory[]>([]);
   protected total = signal(0);
@@ -141,13 +124,13 @@ export class Home implements OnInit {
   /** Page details for crawlers, with the guides listed when they've loaded. */
   private describe(guides: LibraryGuide[]): void {
     this.seo.set({
-      title: 'Reel guides · copycat.video',
-      description: 'Browse every copycat.video guide: AI-edited reels broken down into the thumbnail, the exact prompts, the tools and each edit step.',
+      title: 'Free AI guides · copycat.video',
+      description: 'Every copycat.video guide, all free: practical AI tools, Claude skills and automations, with what is free, what you need and each setup step.',
       path: '/guides',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: 'Reel guides',
+        name: 'Free AI guides',
         url: SITE_URL + '/guides',
         isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/' },
         mainEntity: {
@@ -164,6 +147,8 @@ export class Home implements OnInit {
   async ngOnInit(): Promise<void> {
     // Wait for the sign-in check so saved and locked badges are right.
     await this.auth.load();
+    const topic = this.route.snapshot.queryParamMap.get('topic');
+    if (topic) this.category.set(topic.toLowerCase());
     this.library.categories().then((c) => this.categories.set(c), () => undefined);
     await this.load();
     this.ready = true;
@@ -204,9 +189,5 @@ export class Home implements OnInit {
     } finally {
       this.loading.set(false);
     }
-  }
-
-  join(): void {
-    this.router.navigateByUrl('/join');
   }
 }

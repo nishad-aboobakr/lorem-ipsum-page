@@ -51,6 +51,11 @@ export interface LibraryGuide {
   category: { name: string; slug: string } | null;
   tools: string[];
   access: 'free' | 'members';
+  /** What the tool gives for free, in a few words. */
+  freeNote?: string;
+  /** The day a free offer ends, or null. */
+  freeUntil?: string | null;
+  updatedAt?: string;
   locked: boolean;
   posterUrl: string;
   publishedAt: string | null;

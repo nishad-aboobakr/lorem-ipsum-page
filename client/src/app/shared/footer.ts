@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Logo } from './logo';
+import { INSTAGRAM_URL } from '../core/config';
 
 @Component({
   selector: 'app-footer',
@@ -10,20 +11,19 @@ import { Logo } from './logo';
       <div class="container top">
         <div class="brand">
           <app-logo />
-          <p>Step-by-step guides to the AI-edited reels we make, with the exact prompts and tools.</p>
+          <p>Free AI tools and builds for Malayalam creators and developers, one a day.</p>
         </div>
         <nav aria-label="Footer">
           <h4>Explore</h4>
           <a routerLink="/guides">All guides</a>
+          <a [href]="instagram" target="_blank" rel="noopener noreferrer">Instagram</a>
           <a routerLink="/saved">Saved guides</a>
-          <a routerLink="/account">Your account</a>
         </nav>
         <nav aria-label="Policies">
           <h4>Help</h4>
           <a routerLink="/" fragment="faq">Questions</a>
           <a routerLink="/privacy">Privacy policy</a>
           <a routerLink="/terms">Terms of service</a>
-          <a routerLink="/refunds">Refund policy</a>
         </nav>
       </div>
       <div class="container bottom">© 2026 copycat.video. All rights reserved.</div>
@@ -41,4 +41,6 @@ import { Logo } from './logo';
     @media (max-width:640px){.top{grid-template-columns:1fr 1fr}.brand{grid-column:1/-1}}
   `,
 })
-export class Footer {}
+export class Footer {
+  protected instagram = INSTAGRAM_URL;
+}

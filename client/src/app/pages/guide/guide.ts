@@ -1,23 +1,25 @@
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
 import { AuthDialogService } from '../../core/auth-dialog.service';
 import { LibraryService } from '../../core/library.service';
 import { LibraryGuide } from '../../core/models';
 import { errorMessage } from '../../core/api-error';
-import { mediaUrl } from '../../core/config';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, mediaUrl } from '../../core/config';
 import { SITE_NAME, SITE_URL, SeoService } from '../../core/seo.service';
 import { Icon } from '../../shared/icon';
 import { GuideSections } from '../../shared/guide-sections';
 
 @Component({
   selector: 'app-guide',
-  imports: [RouterLink, Icon, GuideSections],
+  imports: [RouterLink, Icon, GuideSections, DatePipe],
   template: `
     <div class="container page">
       <nav class="crumbs" aria-label="Breadcrumb">
         <a routerLink="/guides">Guides</a><app-icon name="chevron-right" [size]="14" />
+        @if (guide()?.category; as c) { <a routerLink="/guides" [queryParams]="{ topic: c.slug }">{{ c.name }}</a><app-icon name="chevron-right" [size]="14" /> }
         <span>{{ guide()?.title || 'Guide' }}</span>
       </nav>
 
@@ -53,14 +55,24 @@ import { GuideSections } from '../../shared/guide-sections';
 
           <div class="intro">
             <div class="meta">
-              @if (g.access === 'free') { <span class="badge badge-ok">Free guide</span> } @else { <span class="badge badge-brand">Members</span> }
+              @if (g.access === 'free') { <span class="badge badge-free">Free guide</span> } @else if (g.locked) { <span class="badge plain">Locked</span> }
               @if (g.category) { <span class="badge plain">{{ g.category.name }}</span> }
+              @if (g.updatedAt || g.publishedAt) { <span class="badge plain muted-b">Checked {{ (g.updatedAt || g.publishedAt) | date: 'MMM d, y' }}</span> }
             </div>
             <h1>{{ g.title }}</h1>
             @if (g.summary) { <p class="lead">{{ g.summary }}</p> }
 
-            @if (g.tools.length) {
-              <div class="tools"><span class="t-label">Made with</span>@for (t of g.tools; track t) { <span class="chip">{{ t }}</span> }</div>
+            @if (g.freeNote || g.freeUntil || g.tools.length) {
+              <div class="free-box">
+                @if (g.freeNote || g.freeUntil) {
+                  <span class="fb-lbl">What's free</span>
+                  @if (g.freeNote) { <p class="fb-note">{{ g.freeNote }}</p> }
+                  @if (g.freeUntil) { <p class="fb-until"><app-icon name="clock" [size]="15" />Free until {{ g.freeUntil | date: 'MMMM d, y' }}</p> }
+                }
+                @if (g.tools.length) {
+                  <div class="tools"><span class="t-label">Tools</span>@for (t of g.tools; track t) { <span class="chip">{{ t }}</span> }</div>
+                }
+              </div>
             }
 
             <div class="numbers">
@@ -114,6 +126,14 @@ import { GuideSections } from '../../shared/guide-sections';
               </ul>
             </section>
           }
+
+          <section class="follow">
+            <div>
+              <h2>Got it working? Tomorrow's tool is next.</h2>
+              <p>One free AI tool a day on Instagram, in Malayalam.</p>
+            </div>
+            <a [href]="instagram" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Follow {{ handle }}</a>
+          </section>
         </div>
       } @else {
         <div class="hero">
@@ -140,7 +160,13 @@ import { GuideSections } from '../../shared/guide-sections';
     .meta{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
     h1{font-size:clamp(30px,4.8vw,46px);font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-bottom:14px}
     .lead{font-size:17px;color:var(--text-2);max-width:620px}
-    .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:18px}
+    .badge-free{background:var(--brand);color:#fff;font-weight:700}
+    .muted-b{color:var(--text-2)}
+    .free-box{margin-top:20px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--canvas);max-width:620px;display:flex;flex-direction:column;gap:8px}
+    .fb-lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)}
+    .fb-note{font-size:16px;font-weight:600;color:var(--ok)}
+    .fb-until{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--fg)}
+    .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .t-label{font-size:13px;color:var(--text-3);margin-right:4px}
     .chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--hover);color:var(--text-2)}
     .numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:1px;margin:24px 0;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:560px}
@@ -162,7 +188,9 @@ import { GuideSections } from '../../shared/guide-sections';
     }
     .body{max-width:820px;margin:0 auto;padding-top:8px}
     .locked{margin-top:40px;border-radius:20px;background:#0c111d;color:#fff;padding:32px;display:grid;gap:24px;position:relative;overflow:hidden}
-    .locked::before{content:"";position:absolute;inset:auto -80px -120px auto;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(225,29,46,.45),transparent 70%)}
+    .follow{margin:56px 0 0;padding:28px 32px;border-radius:20px;background:#101828;color:#fff;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .follow h2{font-size:22px;font-weight:700;margin-bottom:6px}
+    .follow p{color:#d0d5dd}
     @media (min-width:720px){.locked{grid-template-columns:1.2fr 1fr;align-items:center}}
     .lock-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}
     .locked h2{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
@@ -190,6 +218,8 @@ export class GuidePage {
   protected media = mediaUrl;
 
   protected shared = signal(false);
+  protected instagram = INSTAGRAM_URL;
+  protected handle = INSTAGRAM_HANDLE;
 
   /** The guide's own numbers, or counts of what's inside when none are set. */
   protected stats(g: LibraryGuide): { value: string; label: string }[] {
@@ -268,9 +298,9 @@ export class GuidePage {
     const bits = [
       g.promptCount ? `${g.promptCount} prompt${g.promptCount === 1 ? '' : 's'}` : '',
       g.stepCount ? `${g.stepCount} step${g.stepCount === 1 ? '' : 's'}` : '',
-      g.tools.length ? `made with ${g.tools.join(', ')}` : '',
+      g.tools.length ? `using ${g.tools.join(', ')}` : '',
     ].filter(Boolean).join(', ');
-    const description = (g.summary || `How this AI reel was made${bits ? `: ${bits}` : ''}.`).slice(0, 300);
+    const description = (g.summary || `A free, step-by-step guide${bits ? `: ${bits}` : ''}.`).slice(0, 300);
     const free = g.access === 'free';
     const ld: Record<string, unknown> = {
       '@context': 'https://schema.org',
